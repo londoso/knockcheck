@@ -1,4 +1,6 @@
 import { defineBackend } from '@aws-amplify/backend';
+import { Stack } from 'aws-cdk-lib';
+import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { auth } from './auth/resource';
 import { data } from './data/resource';
 import { storage } from './storage/resource';
@@ -35,6 +37,17 @@ const scheduleFn = backend.scheduleVisit.resources.lambda;
 visitTable.grantReadData(validateFn);
 workerTable.grantReadData(validateFn);
 accountTable.grantReadData(validateFn);
+
+// grantReadData on the Amplify-managed table does not cover its secondary
+// indexes, so the validate function needs an explicit Query grant on the Visit
+// table's indexes (it looks up visits through the byTokenHash index).
+validateFn.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['dynamodb:Query'],
+    resources: [`${visitTable.tableArn}/index/*`],
+  }),
+);
+
 backend.validateVisit.addEnvironment('VISIT_TABLE_NAME', visitTable.tableName);
 backend.validateVisit.addEnvironment('WORKER_TABLE_NAME', workerTable.tableName);
 backend.validateVisit.addEnvironment('ACCOUNT_TABLE_NAME', accountTable.tableName);
