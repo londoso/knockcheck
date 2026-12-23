@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import Home from './pages/Home'
 import Workers from './pages/Workers'
 import Visits from './pages/Visits'
+import Vouchers from './pages/Vouchers'
 import Validate from './pages/Validate'
 import StaffLayout from './components/StaffLayout'
 import './App.css'
@@ -14,8 +15,9 @@ import './App.css'
  *   /v/:token   receiver validate page (the door scan)
  *
  * Company staff (owner/admin), behind Amplify Auth sign-in:
- *   /app/visits   schedule visits, show the QR
- *   /app/workers  list and add workers
+ *   /app/visits    schedule visits, show the QR
+ *   /app/workers   list and add workers
+ *   /app/vouchers  print QR vouchers by date (re-issues a fresh token each time)
  */
 export default function App() {
   return (
@@ -27,6 +29,7 @@ export default function App() {
         <Route index element={<Navigate to="visits" replace />} />
         <Route path="visits" element={<Visits />} />
         <Route path="workers" element={<Workers />} />
+        <Route path="vouchers" element={<Vouchers />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

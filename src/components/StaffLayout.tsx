@@ -18,6 +18,7 @@ export default function StaffLayout() {
             </Link>
             <NavLink to="/app/visits">Visits</NavLink>
             <NavLink to="/app/workers">Workers</NavLink>
+            <NavLink to="/app/vouchers">Vouchers</NavLink>
             <span className="staff__spacer" />
             <span className="staff__who">{user?.signInDetails?.loginId}</span>
             <button className="btn btn--ghost" onClick={signOut}>

@@ -37,5 +37,7 @@ export function useAccount() {
     }
   }
 
-  return { accounts, accountId, setAccountId, createAccount, loading }
+  const companyName = accounts.find((a) => a.id === accountId)?.companyName ?? null
+
+  return { accounts, accountId, companyName, setAccountId, createAccount, loading }
 }

@@ -238,3 +238,71 @@ td {
   border-radius: 8px;
   font-size: 0.9rem;
 }
+
+/* Vouchers: a printable grid of QR cards, many per page for the "all" view. */
+.vouchers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  margin-block-start: 1rem;
+}
+
+.voucher {
+  border: 1px solid #c9c7cf;
+  border-radius: 12px;
+  padding: 1rem;
+  text-align: center;
+  break-inside: avoid;
+}
+
+.voucher__company {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.voucher__worker {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-block-start: 0.25rem;
+}
+
+.voucher__when {
+  opacity: 0.75;
+  margin-block: 0.25rem 0.75rem;
+}
+
+.voucher__qr {
+  inline-size: 200px;
+  block-size: 200px;
+  background: #fff;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.voucher__note {
+  margin-block-start: 0.75rem;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+/* Print: show only the voucher grid, several cards per sheet. */
+@media print {
+  .no-print,
+  .staff__nav {
+    display: none !important;
+  }
+
+  .staff__main {
+    max-inline-size: none;
+    padding: 0;
+  }
+
+  .vouchers {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+
+  .voucher {
+    border: 1px solid #000;
+  }
+}

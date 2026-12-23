@@ -6,6 +6,7 @@ import { data } from './data/resource';
 import { storage } from './storage/resource';
 import { validateVisit } from './functions/validate/resource';
 import { scheduleVisit } from './functions/schedule-visit/resource';
+import { reissueVisitToken } from './functions/reissue-visit-token/resource';
 
 /**
  * KnockCheck backend wiring.
@@ -21,6 +22,7 @@ const backend = defineBackend({
   storage,
   validateVisit,
   scheduleVisit,
+  reissueVisitToken,
 });
 
 const tables = backend.data.resources.tables;
@@ -30,6 +32,7 @@ const accountTable = tables['Account'];
 
 const validateFn = backend.validateVisit.resources.lambda;
 const scheduleFn = backend.scheduleVisit.resources.lambda;
+const reissueFn = backend.reissueVisitToken.resources.lambda;
 
 // validateVisit: read-only on the three tables it joins, plus presign reads on
 // the worker photo bucket. No writes. Grants go on the lambda; env vars go on
@@ -59,3 +62,9 @@ backend.validateVisit.addEnvironment('PHOTO_BUCKET_NAME', photoBucket.bucketName
 // scheduleVisit: writes a new Visit row (mints the token, stores only its hash).
 visitTable.grantWriteData(scheduleFn);
 backend.scheduleVisit.addEnvironment('VISIT_TABLE_NAME', visitTable.tableName);
+
+// reissueVisitToken: rotates the tokenHash on an existing Visit row (mints a
+// fresh token, stores only its hash). Writes only, scoped by the owner guard in
+// the handler's condition expression.
+visitTable.grantWriteData(reissueFn);
+backend.reissueVisitToken.addEnvironment('VISIT_TABLE_NAME', visitTable.tableName);
