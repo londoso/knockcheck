@@ -1,0 +1,8 @@
+{
+  "app": "npx tsx amplify/backend.ts",
+  "context": {
+    "amplify-backend-namespace": "knockcheck",
+    "amplify-backend-name": "synthcheck",
+    "amplify-backend-type": "sandbox"
+  }
+}
