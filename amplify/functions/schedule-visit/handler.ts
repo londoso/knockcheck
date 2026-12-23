@@ -1,0 +1,70 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
+import { env } from '$amplify/env/schedule-visit';
+
+/**
+ * Mint a visit token and persist only its hash.
+ *
+ * - `newOpaqueToken()` yields >= 128 bits of entropy, URL-safe.
+ * - Only `sha256(token)` is stored, never the raw token.
+ * - The raw token is returned to the caller exactly once (for the QR).
+ */
+
+const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
+
+function newOpaqueToken(): string {
+  // 32 random bytes (256 bits), URL-safe encoding.
+  return randomBytes(32).toString('base64url');
+}
+
+function sha256Hex(value: string): string {
+  return createHash('sha256').update(value, 'utf8').digest('hex');
+}
+
+interface ScheduleResult {
+  visitId: string;
+  /** Raw token, returned ONCE so the frontend can build the QR. Never stored. */
+  token: string;
+}
+
+export const handler = async (event: {
+  arguments?: { accountId?: string; workerId?: string; scheduledTime?: number };
+  identity?: { username?: string; sub?: string; claims?: Record<string, unknown> };
+}): Promise<ScheduleResult> => {
+  const { accountId, workerId, scheduledTime } = event.arguments ?? {};
+  if (!accountId || !workerId || !scheduledTime) {
+    throw new Error('accountId, workerId and scheduledTime are required');
+  }
+
+  // The signed-in caller owns the row, so owner-based auth scopes reads to them.
+  const owner = event.identity?.sub ?? event.identity?.username;
+  if (!owner) {
+    throw new Error('unauthenticated');
+  }
+
+  const token = newOpaqueToken();
+  const visitId = randomBytes(16).toString('hex');
+  const nowIso = new Date().toISOString();
+
+  await ddb.send(
+    new PutCommand({
+      TableName: env.VISIT_TABLE_NAME,
+      Item: {
+        id: visitId,
+        accountId,
+        workerId,
+        scheduledTime: Number(scheduledTime),
+        status: 'scheduled',
+        tokenHash: sha256Hex(token), // store ONLY the hash; never the raw token
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        // Amplify owner-auth fields: `owner` must carry the identity claim.
+        owner,
+      },
+      ConditionExpression: 'attribute_not_exists(id)',
+    }),
+  );
+
+  return { visitId, token };
+};

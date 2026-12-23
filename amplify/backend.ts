@@ -1,11 +1,48 @@
 import { defineBackend } from '@aws-amplify/backend';
 import { auth } from './auth/resource';
 import { data } from './data/resource';
+import { storage } from './storage/resource';
+import { validateVisit } from './functions/validate/resource';
+import { scheduleVisit } from './functions/schedule-visit/resource';
 
 /**
- * @see https://docs.amplify.aws/react/build-a-backend/ to add storage, functions, and more
+ * KnockCheck backend wiring.
+ *
+ * Grants and environment variables for the two resolver functions are set
+ * here (never hardcoded names). Both functions run in the data resource group
+ * (`resourceGroupName: 'data'`), so these grants join the data stack without a
+ * circular dependency.
  */
-defineBackend({
+const backend = defineBackend({
   auth,
   data,
+  storage,
+  validateVisit,
+  scheduleVisit,
 });
+
+const tables = backend.data.resources.tables;
+const visitTable = tables['Visit'];
+const workerTable = tables['Worker'];
+const accountTable = tables['Account'];
+
+const validateFn = backend.validateVisit.resources.lambda;
+const scheduleFn = backend.scheduleVisit.resources.lambda;
+
+// validateVisit: read-only on the three tables it joins, plus presign reads on
+// the worker photo bucket. No writes. Grants go on the lambda; env vars go on
+// the Amplify function factory (`backend.<fn>.addEnvironment`).
+visitTable.grantReadData(validateFn);
+workerTable.grantReadData(validateFn);
+accountTable.grantReadData(validateFn);
+backend.validateVisit.addEnvironment('VISIT_TABLE_NAME', visitTable.tableName);
+backend.validateVisit.addEnvironment('WORKER_TABLE_NAME', workerTable.tableName);
+backend.validateVisit.addEnvironment('ACCOUNT_TABLE_NAME', accountTable.tableName);
+
+const photoBucket = backend.storage.resources.bucket;
+photoBucket.grantRead(validateFn);
+backend.validateVisit.addEnvironment('PHOTO_BUCKET_NAME', photoBucket.bucketName);
+
+// scheduleVisit: writes a new Visit row (mints the token, stores only its hash).
+visitTable.grantWriteData(scheduleFn);
+backend.scheduleVisit.addEnvironment('VISIT_TABLE_NAME', visitTable.tableName);
