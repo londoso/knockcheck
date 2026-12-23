@@ -152,7 +152,9 @@ export default function Vouchers() {
           </label>
           <p className="sub">
             {matching.length === 0
-              ? 'No visits match this date and worker.'
+              ? visits.length === 0
+                ? 'No visits yet. Schedule a visit on the Visits page first.'
+                : 'No visits match this date and worker. The Generate button stays off until at least one matches, so change the date or worker.'
               : `${matching.length} visit${matching.length === 1 ? '' : 's'} match.`}
           </p>
           <p className="sub">
@@ -164,6 +166,11 @@ export default function Vouchers() {
             className="btn btn--primary"
             onClick={buildVouchers}
             disabled={busy || matching.length === 0}
+            title={
+              matching.length === 0
+                ? 'Pick a date and worker that have at least one visit to enable this.'
+                : undefined
+            }
           >
             {busy ? 'Generating…' : 'Generate vouchers'}
           </button>
