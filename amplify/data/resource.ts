@@ -1,17 +1,98 @@
 import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
+import { validateVisit } from '../functions/validate/resource';
+import { scheduleVisit } from '../functions/schedule-visit/resource';
 
-/*== STEP 1 ===============================================================
-The section below creates a Todo database table with a "content" field. Try
-adding a new "isDone" field as a boolean. The authorization rule below
-specifies that any unauthenticated user can "create", "read", "update", 
-and "delete" any "Todo" records.
-=========================================================================*/
+/**
+ * KnockCheck data backend.
+ *
+ * A company (Account) has staff (AppUser) and workers (Worker); each Visit
+ * mints a per-visit QR token that validates for 24h. The raw token is NEVER
+ * stored: only its sha256 hash lives on the Visit row, looked up through the
+ * `byTokenHash` secondary index.
+ *
+ * All four models use owner-based auth, so a company only ever reads its own
+ * rows. The ONLY public surface is the `validateVisit` custom query, gated on
+ * the query itself (never on a model). `scheduleVisit` and `validateVisit` are
+ * backed by Lambda functions that hold the token-minting and 24h-expiry logic.
+ */
 const schema = a.schema({
-  Todo: a
+  // A company account.
+  Account: a
     .model({
-      content: a.string(),
+      companyName: a.string().required(),
     })
-    .authorization((allow) => [allow.guest()]),
+    .authorization((allow) => [allow.owner()]),
+
+  // A staff user (owner or admin) of a company account.
+  AppUser: a
+    .model({
+      email: a.email().required(),
+      role: a.enum(['owner', 'admin']),
+      accountId: a.id().required(),
+    })
+    .authorization((allow) => [allow.owner()]),
+
+  // A field worker who gets scheduled to visits.
+  Worker: a
+    .model({
+      name: a.string().required(),
+      // S3 key of the worker photo (under `worker-photos/*`); never public.
+      photoKey: a.string(),
+      accountId: a.id().required(),
+    })
+    .authorization((allow) => [allow.owner()]),
+
+  // A scheduled visit and its per-visit QR token (stored only as a hash).
+  Visit: a
+    .model({
+      accountId: a.id().required(),
+      workerId: a.id().required(),
+      // Epoch SECONDS (a.timestamp()).
+      scheduledTime: a.timestamp().required(),
+      status: a.enum(['scheduled', 'cancelled']),
+      // sha256(token) only; the raw token is returned once by scheduleVisit.
+      tokenHash: a.string().required(),
+      createdAt: a.datetime(),
+    })
+    // Secondary index for the public validate path to resolve by token hash.
+    .secondaryIndexes((index) => [index('tokenHash').name('byTokenHash')])
+    .authorization((allow) => [allow.owner()]),
+
+  // Custom mutation: mint a token, store only its hash, return the raw token
+  // once. Signed-in company staff only.
+  scheduleVisit: a
+    .mutation()
+    .arguments({
+      accountId: a.id().required(),
+      workerId: a.id().required(),
+      scheduledTime: a.timestamp().required(),
+    })
+    .returns(
+      a.customType({
+        visitId: a.string(),
+        token: a.string(),
+      }),
+    )
+    .handler(a.handler.function(scheduleVisit))
+    .authorization((allow) => [allow.authenticated()]),
+
+  // The ONE public surface: resolve a token, apply the 24h check in code,
+  // flatten all failures to one response, return only four display fields.
+  validateVisit: a
+    .query()
+    .arguments({ token: a.string().required() })
+    .returns(
+      a.customType({
+        valid: a.boolean(),
+        workerName: a.string(),
+        companyName: a.string(),
+        scheduledTime: a.timestamp(),
+        photoUrl: a.string(),
+      }),
+    )
+    .handler(a.handler.function(validateVisit))
+    // Public gate on the QUERY ONLY, never on a model.
+    .authorization((allow) => [allow.publicApiKey()]),
 });
 
 export type Schema = ClientSchema<typeof schema>;
@@ -19,35 +100,9 @@ export type Schema = ClientSchema<typeof schema>;
 export const data = defineData({
   schema,
   authorizationModes: {
-    defaultAuthorizationMode: 'identityPool',
+    // Owner/authenticated models need userPool; the public validate query uses
+    // the API key, so apiKey must stay configured alongside it.
+    defaultAuthorizationMode: 'userPool',
+    apiKeyAuthorizationMode: { expiresInDays: 30 },
   },
 });
-
-/*== STEP 2 ===============================================================
-Go to your frontend source code. From your client-side code, generate a
-Data client to make CRUDL requests to your table. (THIS SNIPPET WILL ONLY
-WORK IN THE FRONTEND CODE FILE.)
-
-Using JavaScript or Next.js React Server Components, Middleware, Server 
-Actions or Pages Router? Review how to generate Data clients for those use
-cases: https://docs.amplify.aws/gen2/build-a-backend/data/connect-to-API/
-=========================================================================*/
-
-/*
-"use client"
-import { generateClient } from "aws-amplify/data";
-import type { Schema } from "@/amplify/data/resource";
-
-const client = generateClient<Schema>() // use this Data client for CRUDL requests
-*/
-
-/*== STEP 3 ===============================================================
-Fetch records from the database and use them in your frontend component.
-(THIS SNIPPET WILL ONLY WORK IN THE FRONTEND CODE FILE.)
-=========================================================================*/
-
-/* For example, in a React component, you can use this snippet in your
-  function's RETURN statement */
-// const { data: todos } = await client.models.Todo.list()
-
-// return <ul>{todos.map(todo => <li key={todo.id}>{todo.content}</li>)}</ul>
