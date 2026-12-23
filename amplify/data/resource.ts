@@ -58,6 +58,22 @@ const schema = a.schema({
     .secondaryIndexes((index) => [index('tokenHash').name('byTokenHash')])
     .authorization((allow) => [allow.owner()]),
 
+  // Return shapes of the custom operations, named so the generated client
+  // infers model create inputs correctly (inline custom types in a schema that
+  // also has models degrade those inputs under strict TypeScript).
+  ScheduleVisitResult: a.customType({
+    visitId: a.string(),
+    token: a.string(),
+  }),
+
+  ValidateVisitResult: a.customType({
+    valid: a.boolean(),
+    workerName: a.string(),
+    companyName: a.string(),
+    scheduledTime: a.timestamp(),
+    photoUrl: a.string(),
+  }),
+
   // Custom mutation: mint a token, store only its hash, return the raw token
   // once. Signed-in company staff only.
   scheduleVisit: a
@@ -67,12 +83,7 @@ const schema = a.schema({
       workerId: a.id().required(),
       scheduledTime: a.timestamp().required(),
     })
-    .returns(
-      a.customType({
-        visitId: a.string(),
-        token: a.string(),
-      }),
-    )
+    .returns(a.ref('ScheduleVisitResult'))
     .handler(a.handler.function(scheduleVisit))
     .authorization((allow) => [allow.authenticated()]),
 
@@ -81,15 +92,7 @@ const schema = a.schema({
   validateVisit: a
     .query()
     .arguments({ token: a.string().required() })
-    .returns(
-      a.customType({
-        valid: a.boolean(),
-        workerName: a.string(),
-        companyName: a.string(),
-        scheduledTime: a.timestamp(),
-        photoUrl: a.string(),
-      }),
-    )
+    .returns(a.ref('ValidateVisitResult'))
     .handler(a.handler.function(validateVisit))
     // Public gate on the QUERY ONLY, never on a model.
     .authorization((allow) => [allow.publicApiKey()]),

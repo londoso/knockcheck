@@ -1,3 +1,4 @@
+/* Landing */
 .landing {
   min-block-size: 100dvh;
   display: flex;
@@ -23,7 +24,217 @@
 
 .landing__note {
   margin: 0;
-  max-inline-size: 42ch;
-  opacity: 0.7;
+  max-inline-size: 48ch;
+  opacity: 0.75;
   font-size: 0.95rem;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn--primary {
+  background: #aa3bff;
+  color: #fff;
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+
+/* Staff shell */
+.staff__nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-block-end: 1px solid #e5e4e7;
+}
+
+.staff__brand {
+  font-weight: 700;
+  text-decoration: none;
+  color: inherit;
+}
+
+.staff__nav a {
+  text-decoration: none;
+  color: inherit;
+  opacity: 0.8;
+}
+
+.staff__nav a.active {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.staff__spacer {
+  flex: 1;
+}
+
+.staff__who {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.staff__main {
+  max-inline-size: 900px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem;
+}
+
+/* Generic page bits */
+.page-head h1 {
+  margin: 0;
+}
+
+.page-head .sub {
+  margin: 0.25rem 0 1rem;
+  opacity: 0.7;
+}
+
+.card {
+  border: 1px solid #e5e4e7;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-block: 1rem;
+}
+
+.card h2 {
+  margin-block-start: 0;
+}
+
+form label {
+  display: block;
+  margin-block: 0.6rem;
+  font-weight: 600;
+}
+
+form input,
+form select {
+  display: block;
+  inline-size: 100%;
+  margin-block-start: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid #c9c7cf;
+  border-radius: 6px;
+  font: inherit;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  margin-block-start: 1rem;
+}
+
+th,
+td {
+  text-align: start;
+  padding: 0.5rem;
+  border-block-end: 1px solid #e5e4e7;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #f0eef5;
+  font-size: 0.8rem;
+}
+
+.error {
+  color: #b00020;
+}
+
+.ok {
+  color: #0a7d2c;
+}
+
+/* Visit QR callout */
+.callout-ok {
+  border: 1px solid #aa3bff;
+  background: rgba(170, 59, 255, 0.08);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-block: 1rem;
+  text-align: center;
+}
+
+.co-title {
+  font-weight: 700;
+  margin-block-end: 0.75rem;
+}
+
+.co-qr {
+  inline-size: 240px;
+  block-size: 240px;
+  background: #fff;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.co-hint {
+  max-inline-size: 46ch;
+  margin: 0.75rem auto 0.5rem;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.co-link {
+  word-break: break-all;
+  font-size: 0.85rem;
+}
+
+/* Public validate page */
+.validate {
+  max-inline-size: 460px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+
+.validate__photo {
+  inline-size: 200px;
+  block-size: 200px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.validate__fields {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1rem;
+  text-align: start;
+  max-inline-size: 320px;
+  margin: 1rem auto;
+}
+
+.validate__fields dt {
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+.validate__fields dd {
+  margin: 0;
+}
+
+.validate__warn {
+  margin-block-start: 1.5rem;
+  padding: 0.75rem;
+  border: 1px solid #e5b000;
+  background: rgba(229, 176, 0, 0.1);
+  border-radius: 8px;
+  font-size: 0.9rem;
 }

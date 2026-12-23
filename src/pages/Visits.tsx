@@ -1,0 +1,158 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import QRCode from 'qrcode'
+import { client } from '../client'
+import { useAccount } from '../hooks/useAccount'
+import { validateUrl } from '../config'
+
+interface WorkerOption {
+  id: string
+  name: string
+}
+
+interface VisitRow {
+  id: string
+  workerId: string
+  scheduledTime: number
+  status: string | null
+}
+
+export default function Visits() {
+  const { accountId } = useAccount()
+  const [workers, setWorkers] = useState<WorkerOption[]>([])
+  const [visits, setVisits] = useState<VisitRow[]>([])
+  const [workerId, setWorkerId] = useState('')
+  const [when, setWhen] = useState('')
+  const [error, setError] = useState('')
+
+  // The raw token is returned exactly once by scheduleVisit; keep it only long
+  // enough to render the QR, never persist it.
+  const [qrDataUrl, setQrDataUrl] = useState('')
+  const [lastLink, setLastLink] = useState('')
+
+  async function load() {
+    if (!accountId) return
+    const [w, v] = await Promise.all([
+      client.models.Worker.list({ filter: { accountId: { eq: accountId } } }),
+      client.models.Visit.list({ filter: { accountId: { eq: accountId } } }),
+    ])
+    setWorkers(w.data.map((x) => ({ id: x.id, name: x.name })))
+    setVisits(
+      v.data.map((x) => ({
+        id: x.id,
+        workerId: x.workerId,
+        scheduledTime: x.scheduledTime,
+        status: x.status,
+      })),
+    )
+  }
+
+  useEffect(() => {
+    void load()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accountId])
+
+  async function schedule(e: FormEvent) {
+    e.preventDefault()
+    setError('')
+    setQrDataUrl('')
+    setLastLink('')
+    if (!accountId) {
+      setError('Create a company account first.')
+      return
+    }
+    try {
+      // Epoch seconds, matching the Visit model's a.timestamp() field.
+      const scheduledTime = Math.floor(new Date(when).getTime() / 1000)
+      const { data, errors } = await client.mutations.scheduleVisit({
+        accountId,
+        workerId,
+        scheduledTime,
+      })
+      if (errors || !data?.token) {
+        setError(errors?.map((er) => er.message).join(', ') ?? 'Could not schedule the visit.')
+        return
+      }
+      const link = validateUrl(data.token)
+      setLastLink(link)
+      setQrDataUrl(await QRCode.toDataURL(link, { width: 320, margin: 1 }))
+      void load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    }
+  }
+
+  const workerName = (id: string) => workers.find((w) => w.id === id)?.name ?? id
+
+  return (
+    <div>
+      <div className="page-head">
+        <h1>Visits</h1>
+        <p className="sub">Schedule a visit and hand its QR to the worker</p>
+      </div>
+
+      {error && <p className="error">{error}</p>}
+
+      {qrDataUrl && (
+        <div className="callout-ok">
+          <div className="co-title">Visit scheduled · QR for the door</div>
+          <img className="co-qr" src={qrDataUrl} alt="Visit validation QR code" />
+          <p className="co-hint">
+            The worker shows this QR at the door; the resident scans it to confirm
+            the visit. The code is valid for 24 hours after the scheduled time.
+          </p>
+          <a className="co-link" href={lastLink} target="_blank" rel="noreferrer">
+            {lastLink}
+          </a>
+        </div>
+      )}
+
+      <div className="card">
+        <h2>Schedule a visit</h2>
+        <form onSubmit={schedule}>
+          <label>
+            Worker
+            <select value={workerId} onChange={(e) => setWorkerId(e.target.value)} required>
+              <option value="">— choose —</option>
+              {workers.map((w) => (
+                <option key={w.id} value={w.id}>
+                  {w.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Date and time
+            <input
+              type="datetime-local"
+              value={when}
+              onChange={(e) => setWhen(e.target.value)}
+              required
+            />
+          </label>
+          <button className="btn btn--primary">Schedule</button>
+        </form>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Date and time</th>
+            <th>Worker</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {visits.map((v) => (
+            <tr key={v.id}>
+              <td>{new Date(v.scheduledTime * 1000).toLocaleString()}</td>
+              <td>{workerName(v.workerId)}</td>
+              <td>
+                <span className="badge">{v.status ?? 'scheduled'}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
