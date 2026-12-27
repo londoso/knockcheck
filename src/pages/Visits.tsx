@@ -11,12 +11,12 @@ interface WorkerOption {
 
 interface VisitRow {
   id: string
-  workerId: string
-  scheduledTime: number
+  workerId: string | null
+  scheduledTime: number | null
   status: string | null
-  clientName: string
-  clientAddress: string
-  visitReason: string
+  clientName: string | null
+  clientAddress: string | null
+  visitReason: string | null
 }
 
 export default function Visits() {
@@ -41,17 +41,26 @@ export default function Visits() {
       client.models.Worker.list({ filter: { accountId: { eq: accountId } } }),
       client.models.Visit.list({ filter: { accountId: { eq: accountId } } }),
     ])
-    setWorkers(w.data.map((x) => ({ id: x.id, name: x.name })))
+    // A row whose required string went missing serialises as a `null` item
+    // plus a per-field GraphQL error; the sibling rows still come back. Keep
+    // the good rows, drop the nulls, and surface the error without blanking
+    // the table. (Deleted workers also leave such partially-null rows.)
+    if (v.errors?.length) {
+      console.warn('Visit.list returned partial errors:', v.errors)
+    }
+    setWorkers((w.data ?? []).filter(Boolean).map((x) => ({ id: x.id, name: x.name })))
     setVisits(
-      v.data.map((x) => ({
-        id: x.id,
-        workerId: x.workerId,
-        scheduledTime: x.scheduledTime,
-        status: x.status,
-        clientName: x.clientName,
-        clientAddress: x.clientAddress,
-        visitReason: x.visitReason,
-      })),
+      (v.data ?? [])
+        .filter((x): x is NonNullable<typeof x> => x != null)
+        .map((x) => ({
+          id: x.id,
+          workerId: x.workerId ?? null,
+          scheduledTime: x.scheduledTime ?? null,
+          status: x.status ?? null,
+          clientName: x.clientName ?? null,
+          clientAddress: x.clientAddress ?? null,
+          visitReason: x.visitReason ?? null,
+        })),
     )
   }
 
@@ -115,7 +124,9 @@ export default function Visits() {
     }
   }
 
-  const workerName = (id: string) => workers.find((w) => w.id === id)?.name ?? id
+  // Fall back to the stored id when the worker was deleted, then to a dash.
+  const workerName = (id: string | null) =>
+    (id && workers.find((w) => w.id === id)?.name) || id || '—'
 
   return (
     <div>
@@ -209,11 +220,11 @@ export default function Visits() {
         <tbody>
           {visits.map((v) => (
             <tr key={v.id}>
-              <td>{new Date(v.scheduledTime * 1000).toLocaleString()}</td>
+              <td>{v.scheduledTime ? new Date(v.scheduledTime * 1000).toLocaleString() : '—'}</td>
               <td>{workerName(v.workerId)}</td>
-              <td>{v.clientName}</td>
-              <td>{v.clientAddress}</td>
-              <td>{v.visitReason}</td>
+              <td>{v.clientName ?? '—'}</td>
+              <td>{v.clientAddress ?? '—'}</td>
+              <td>{v.visitReason ?? '—'}</td>
               <td>
                 <span className="badge">{v.status ?? 'scheduled'}</span>
               </td>
