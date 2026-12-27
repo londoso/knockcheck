@@ -131,13 +131,9 @@
   block-size: 72px;
   margin: 0 auto 0.75rem;
   border-radius: 50%;
+  object-fit: cover;
+  display: block;
   background: #aa3bff;
-  color: #fff;
-  font-weight: 700;
-  font-size: 1.4rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .result-card__name {

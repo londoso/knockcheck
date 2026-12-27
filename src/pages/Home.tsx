@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import QRCode from 'qrcode'
+import sampleWorkerPhoto from '../assets/sample-worker.svg'
 
 // The sample QR points at the public validate page of this deployed app so a
 // judge can scan it with no sign-in. "demo" is not a real token: no raw token
@@ -106,9 +107,11 @@ export default function Home() {
         </h2>
         <p className="landing__example-label">Example only</p>
         <div className="result-card">
-          <div className="result-card__avatar" aria-hidden="true">
-            CP
-          </div>
+          <img
+            className="result-card__avatar"
+            src={sampleWorkerPhoto}
+            alt="Sample worker photo"
+          />
           <div className="result-card__name">Carlos Pérez</div>
           <div className="result-card__company">Acme Plumbing</div>
           <div className="result-card__row">
