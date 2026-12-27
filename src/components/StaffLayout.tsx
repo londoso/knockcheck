@@ -17,6 +17,7 @@ const authComponents = {
       <div className="auth-brand">
         <span className="auth-brand__wordmark">KnockCheck</span>
         <span className="auth-brand__tagline">Company sign in</span>
+        <Link to="/" className="auth-brand__back">← Back to home</Link>
       </div>
     )
   },

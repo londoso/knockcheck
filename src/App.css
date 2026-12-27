@@ -359,6 +359,20 @@
   color: #9ca3af;
 }
 
+/* Lets a visitor without a session leave the login page and return to the
+   public Home at '/'. Styled as a quiet text link (accent purple), never a
+   primary button. */
+.auth-brand__back {
+  margin-block-start: 0.5rem;
+  font-size: 0.9rem;
+  color: #c98bff;
+  text-decoration: none;
+}
+
+.auth-brand__back:hover {
+  text-decoration: underline;
+}
+
 /* Darker input fields than the card, so they read on the dark auth card.
    The createTheme tokens cover colors/borders/buttons; this one background
    is set here because FieldControlTokens has no backgroundColor token. */
