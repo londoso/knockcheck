@@ -1,16 +1,20 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand, DeleteCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { env } from '$amplify/env/delete-visit';
 import { notifyWorker } from '../shared/notify';
 
 /**
- * Delete a scheduled visit, owner-scoped, and notify the worker if subscribed.
+ * Cancel a scheduled visit, owner-scoped, and notify the worker if subscribed.
  *
- * Ownership is verified against the stored owner field before any delete. If
- * the assigned worker has notifyOnCancelled=true, the CANCELLED email is sent
- * (worker-safe fields only) BEFORE the row is removed, so the worker/company
- * details are still available to build the message. The notification is
- * best-effort and never blocks the deletion.
+ * This is a SOFT cancel: the Visit row is kept and its `status` is set to
+ * 'cancelled' (no hard delete). Ownership is verified against the stored owner
+ * field before any change. If the assigned worker has notifyOnCancelled=true,
+ * the CANCELLED email is sent (worker-safe fields only) before the row is
+ * updated, so the worker/company details are available to build the message.
+ * The notification is best-effort and never blocks the cancel.
+ *
+ * If the visit is already cancelled, this is a no-op: it returns ok with a
+ * message and does NOT re-send the email.
  */
 
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
@@ -21,6 +25,7 @@ interface VisitRow {
   accountId?: string;
   workerId?: string;
   scheduledTime?: number;
+  status?: string;
 }
 
 interface WorkerRow {
@@ -66,7 +71,12 @@ export const handler = async (event: {
     return { ok: false, message: 'You do not have access to this visit.' };
   }
 
-  // 2. Notify the worker (worker-safe fields only) BEFORE deleting, if subscribed.
+  // Already cancelled: no-op, don't re-send the email.
+  if (visit.status === 'cancelled') {
+    return { ok: true, message: 'Visit is already cancelled.' };
+  }
+
+  // 2. Notify the worker (worker-safe fields only) BEFORE cancelling, if subscribed.
   if (visit.workerId) {
     try {
       const workerRes = await ddb.send(
@@ -91,13 +101,22 @@ export const handler = async (event: {
         });
       }
     } catch {
-      // Notification is best-effort; proceed to delete regardless.
+      // Notification is best-effort; proceed to cancel regardless.
     }
   }
 
-  // 3. Delete the row.
+  // 3. Cancel the row (soft): set status='cancelled', keep the row.
   await ddb.send(
-    new DeleteCommand({ TableName: env.VISIT_TABLE_NAME, Key: { id: visitId } }),
+    new UpdateCommand({
+      TableName: env.VISIT_TABLE_NAME,
+      Key: { id: visitId },
+      UpdateExpression: 'SET #status = :cancelled, #updatedAt = :now',
+      ExpressionAttributeNames: { '#status': 'status', '#updatedAt': 'updatedAt' },
+      ExpressionAttributeValues: {
+        ':cancelled': 'cancelled',
+        ':now': new Date().toISOString(),
+      },
+    }),
   );
 
   return { ok: true };

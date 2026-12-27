@@ -74,6 +74,21 @@ export const handler = async (event: {
   const visitId = randomBytes(16).toString('hex');
   const nowIso = new Date().toISOString();
 
+  // Look up the worker's name once, up front, so it is persisted ON the Visit
+  // row. Stored here it survives the worker being deleted, so the Visits table
+  // can always show a name instead of a dangling id. The same lookup result is
+  // reused below for the best-effort notification.
+  let worker: WorkerRow | undefined;
+  try {
+    const workerRes = await ddb.send(
+      new GetCommand({ TableName: env.WORKER_TABLE_NAME, Key: { id: workerId } }),
+    );
+    worker = workerRes.Item as WorkerRow | undefined;
+  } catch {
+    // A failed lookup must not block scheduling; workerName is left unset and
+    // the frontend falls back to the live name or a dash.
+  }
+
   await ddb.send(
     new PutCommand({
       TableName: env.VISIT_TABLE_NAME,
@@ -81,6 +96,7 @@ export const handler = async (event: {
         id: visitId,
         accountId,
         workerId,
+        workerName: worker?.name ?? null,
         scheduledTime: Number(scheduledTime),
         // Private client details, staff-only. Never read by the public validate path.
         clientName,
@@ -99,12 +115,9 @@ export const handler = async (event: {
 
   // Notify the assigned worker if they are subscribed. Worker-safe fields only
   // (date/time, their name, company) -- never any client PII. Best-effort: a
-  // failed or unsubscribed notification never fails the scheduling.
+  // failed or unsubscribed notification never fails the scheduling. Reuses the
+  // worker looked up above for workerName.
   try {
-    const workerRes = await ddb.send(
-      new GetCommand({ TableName: env.WORKER_TABLE_NAME, Key: { id: workerId } }),
-    );
-    const worker = workerRes.Item as WorkerRow | undefined;
     if (worker?.notifyOnScheduled && worker.email) {
       const accountRes = await ddb.send(
         new GetCommand({ TableName: env.ACCOUNT_TABLE_NAME, Key: { id: accountId } }),

@@ -12,6 +12,7 @@ interface WorkerOption {
 interface VisitRow {
   id: string
   workerId: string | null
+  workerName: string | null
   scheduledTime: number | null
   status: string | null
   clientName: string | null
@@ -55,6 +56,7 @@ export default function Visits() {
         .map((x) => ({
           id: x.id,
           workerId: x.workerId ?? null,
+          workerName: x.workerName ?? null,
           scheduledTime: x.scheduledTime ?? null,
           status: x.status ?? null,
           clientName: x.clientName ?? null,
@@ -105,9 +107,9 @@ export default function Visits() {
     }
   }
 
-  async function removeVisit(id: string) {
+  async function cancelVisit(id: string) {
     setError('')
-    if (!window.confirm('Delete this scheduled visit?')) return
+    if (!window.confirm('Cancel this scheduled visit?')) return
     try {
       const { data, errors } = await client.mutations.removeVisit({ visitId: id })
       if (errors) {
@@ -115,7 +117,7 @@ export default function Visits() {
         return
       }
       if (data && data.ok === false) {
-        setError(data.message ?? 'Could not delete the visit.')
+        setError(data.message ?? 'Could not cancel the visit.')
         return
       }
       void load()
@@ -124,9 +126,10 @@ export default function Visits() {
     }
   }
 
-  // Fall back to the stored id when the worker was deleted, then to a dash.
-  const workerName = (id: string | null) =>
-    (id && workers.find((w) => w.id === id)?.name) || id || '—'
+  // Prefer the name stored on the Visit (survives worker deletion). Fall back to
+  // the live worker lookup for old rows, then to a dash -- NEVER the raw id.
+  const displayWorkerName = (v: VisitRow) =>
+    v.workerName || (v.workerId && workers.find((w) => w.id === v.workerId)?.name) || '—'
 
   return (
     <div>
@@ -221,7 +224,7 @@ export default function Visits() {
           {visits.map((v) => (
             <tr key={v.id}>
               <td>{v.scheduledTime ? new Date(v.scheduledTime * 1000).toLocaleString() : '—'}</td>
-              <td>{workerName(v.workerId)}</td>
+              <td>{displayWorkerName(v)}</td>
               <td>{v.clientName ?? '—'}</td>
               <td>{v.clientAddress ?? '—'}</td>
               <td>{v.visitReason ?? '—'}</td>
@@ -229,9 +232,13 @@ export default function Visits() {
                 <span className="badge">{v.status ?? 'scheduled'}</span>
               </td>
               <td>
-                <button className="btn btn--danger" onClick={() => void removeVisit(v.id)}>
-                  Delete
-                </button>
+                {v.status === 'cancelled' ? (
+                  '—'
+                ) : (
+                  <button className="btn btn--danger" onClick={() => void cancelVisit(v.id)}>
+                    Cancel
+                  </button>
+                )}
               </td>
             </tr>
           ))}

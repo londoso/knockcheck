@@ -1,13 +1,14 @@
 import { defineFunction } from '@aws-amplify/backend';
 
 /**
- * Visit deletion function (signed-in company staff only).
+ * Visit cancel function (signed-in company staff only).
  *
- * Backs the `deleteVisit` custom mutation. Deletes a scheduled Visit row
- * (owner-scoped: the handler verifies the row belongs to the caller) and, when
- * the assigned worker has notifyOnCancelled=true, sends the worker the CANCELLED
- * email via SES. The email carries only worker-safe fields (date/time, worker
- * name, company) -- never any client PII.
+ * Backs the `removeVisit` custom mutation. CANCELS a scheduled Visit (soft:
+ * sets status='cancelled', the row is kept; owner-scoped: the handler verifies
+ * the row belongs to the caller) and, when the assigned worker has
+ * notifyOnCancelled=true, sends the worker the CANCELLED email via SES. The
+ * email carries only worker-safe fields (date/time, worker name, company) --
+ * never any client PII.
  *
  * Table names, user pool, the SES from-address and the IAM grants
  * (ses:SendEmail) are wired in `amplify/backend.ts`; it runs in the data

@@ -66,6 +66,9 @@ const schema = a.schema({
     .model({
       accountId: a.id().required(),
       workerId: a.id().required(),
+      // Worker's display name, copied onto the Visit at creation so it survives
+      // the worker being deleted. Staff-only; NEVER added to validateVisit.
+      workerName: a.string(),
       // Epoch SECONDS (a.timestamp()).
       scheduledTime: a.timestamp().required(),
       // Private client details, staff-only. NEVER returned by validateVisit.
@@ -196,12 +199,13 @@ const schema = a.schema({
     .handler(a.handler.function(deleteWorker))
     .authorization((allow) => [allow.authenticated()]),
 
-  // Custom mutation: delete a scheduled visit and, when the assigned worker has
-  // notifyOnCancelled=true, send them the CANCELLED email (worker-safe fields only,
-  // no client PII). Owner-scoped in the handler. Signed-in company staff only.
+  // Custom mutation: CANCEL a scheduled visit (soft: sets status='cancelled',
+  // the row is kept) and, when the assigned worker has notifyOnCancelled=true,
+  // send them the CANCELLED email (worker-safe fields only, no client PII).
+  // Owner-scoped in the handler. Signed-in company staff only.
   // Named `removeVisit` (not `deleteVisit`) because Amplify auto-generates a
   // `deleteVisit` mutation for the Visit model; a custom op of that name
-  // collides. This delete also sends the worker's CANCELLED email.
+  // collides. This cancel also sends the worker's CANCELLED email.
   removeVisit: a
     .mutation()
     .arguments({
