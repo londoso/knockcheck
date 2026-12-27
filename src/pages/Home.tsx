@@ -60,11 +60,29 @@ export default function Home() {
       <p className="landing__tagline">
         Know who is knocking before you open the door.
       </p>
+      <div className="landing__story">
+        <div className="landing__story-problem">
+          <span className="landing__story-face" aria-hidden="true">
+            😟
+          </span>
+          <span className="landing__story-head">Who's at my door?</span>
+          <span className="landing__story-sub">
+            A stranger knocks. You have no idea who.
+          </span>
+        </div>
+        <span className="landing__story-arrow" aria-hidden="true">
+          →
+        </span>
+        <div className="landing__story-solution">
+          <span className="landing__story-face" aria-hidden="true">
+            ✓
+          </span>
+          <span className="landing__story-head">Name · Company · Time · Photo</span>
+          <span className="landing__story-status">✓ Valid</span>
+        </div>
+      </div>
       <p className="landing__note">
-        A home-service company schedules a visit and the worker gets a QR code
-        that expires in 24 hours. At the door, the worker shows the QR and the
-        resident scans it to confirm who is knocking: name, company, time, and
-        photo. No app and no sign-in for the resident.
+        The QR expires in 24 hours. Built on AWS Amplify.
       </p>
 
       <section className="landing__section" aria-labelledby="how-it-works">
