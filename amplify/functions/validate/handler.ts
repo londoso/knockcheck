@@ -57,11 +57,9 @@ const NOT_VALID: ValidateResult = {
 };
 
 /**
- * Mask the client name: for each space-separated word, keep the first
- * min(2, len-1) characters and replace the rest with '*'. Spaces are kept.
- * A 1-char word stays as-is (min(2,0)=0 visible would hide everything; but
- * len-1=0 means nothing is masked, so a single letter stays visible).
- * E.g. "Carlos Perez" -> "Ca**** P****"; "Ana Maria Gomez" -> "An* Ma*** Go***".
+ * Mask the client name: for each space-separated word, keep ONLY the first
+ * letter visible and replace every later character with '*'. Spaces are kept.
+ * E.g. "Juan David Diaz" -> "J*** D**** D***".
  * Returns null for an empty/nullish input (never invents data).
  */
 function maskName(value?: string | null): string | null {
@@ -72,41 +70,47 @@ function maskName(value?: string | null): string | null {
     .split(' ')
     .map((word) => {
       if (word.length === 0) return word;
-      const visible = Math.min(2, word.length - 1);
-      return word.slice(0, visible) + '*'.repeat(word.length - visible);
+      return word.slice(0, 1) + '*'.repeat(word.length - 1);
     })
     .join(' ');
 }
 
 /**
- * Mask the client address: within EACH space-separated word, the first 3
- * NON-SPACE characters stay visible and every later alphanumeric character
- * becomes '*'. Spaces and punctuation (commas, '#', '-', etc.) are kept so the
- * shape is recognisable but the street number, apartment and detail are harder
- * to read. The counter resets at each space, so every word shows its own first
- * 3 characters (short 1-2 char numbers stay fully visible).
- * E.g. "Calle 10 #5-23, Apto 302, Bogota" -> "Cal** 10 #5-**, Apt* 302, Bog***".
+ * Mask the client address. Within EACH space-separated word:
+ *  - the FIRST letter stays visible; every later letter becomes '*';
+ *  - EVERY digit becomes '*', wherever it sits (so no number is readable);
+ *  - spaces and punctuation ('#', '-', ',', etc.) are kept so the shape stays.
+ * The "first letter visible" rule applies to letters only: a digit is always
+ * masked even when it is the first character of a word.
+ * E.g. "Diagonal 71 #128-206 apto 222" -> "D******* ** #***-*** a*** ***".
  * Returns null for an empty/nullish input.
  */
 function maskAddress(value?: string | null): string | null {
   if (!value) return null;
   const trimmed = value.trim();
   if (!trimmed) return null;
-  let shown = 0;
+  let sawLetter = false; // Resets at each space: first letter per word stays visible.
   let out = '';
   for (const ch of trimmed) {
     if (ch === ' ') {
       out += ch;
-      shown = 0; // Reset per word: each space-separated word shows its own first 3.
+      sawLetter = false;
       continue;
     }
-    if (shown < 3) {
-      out += ch;
-      shown += 1;
+    if (/\p{N}/u.test(ch)) {
+      out += '*'; // Every digit is masked, anywhere.
       continue;
     }
-    // Mask only alphanumerics (letters/digits, incl. accented); keep punctuation.
-    out += /[\p{L}\p{N}]/u.test(ch) ? '*' : ch;
+    if (/\p{L}/u.test(ch)) {
+      if (!sawLetter) {
+        out += ch; // First letter of the word stays visible.
+        sawLetter = true;
+      } else {
+        out += '*';
+      }
+      continue;
+    }
+    out += ch; // Punctuation kept as-is.
   }
   return out;
 }
