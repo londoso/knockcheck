@@ -106,6 +106,10 @@ const schema = a.schema({
     companyName: a.string(),
     scheduledTime: a.timestamp(),
     photoUrl: a.string(),
+    // Masked client fields: the raw clientName/clientAddress NEVER leave the
+    // server; only these asterisk-masked forms do (masking in the handler).
+    maskedClientName: a.string(),
+    maskedClientAddress: a.string(),
   }),
 
   DeleteWorkerResult: a.customType({

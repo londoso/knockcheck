@@ -37,6 +37,10 @@ interface ValidateResult {
   companyName: string | null;
   scheduledTime: number | null;
   photoUrl: string | null;
+  // Asterisk-masked client fields; see maskName/maskAddress. Raw values never
+  // leave the server. null when the source field is empty or on NOT_VALID.
+  maskedClientName: string | null;
+  maskedClientAddress: string | null;
 }
 
 const NOT_VALID: ValidateResult = {
@@ -45,13 +49,69 @@ const NOT_VALID: ValidateResult = {
   companyName: null,
   scheduledTime: null,
   photoUrl: null,
+  maskedClientName: null,
+  maskedClientAddress: null,
 };
+
+/**
+ * Mask the client name: for each space-separated word, keep the first
+ * min(2, len-1) characters and replace the rest with '*'. Spaces are kept.
+ * A 1-char word stays as-is (min(2,0)=0 visible would hide everything; but
+ * len-1=0 means nothing is masked, so a single letter stays visible).
+ * E.g. "Carlos Perez" -> "Ca**** P****"; "Ana Maria Gomez" -> "An* Ma*** Go***".
+ * Returns null for an empty/nullish input (never invents data).
+ */
+function maskName(value?: string | null): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  return trimmed
+    .split(' ')
+    .map((word) => {
+      if (word.length === 0) return word;
+      const visible = Math.min(2, word.length - 1);
+      return word.slice(0, visible) + '*'.repeat(word.length - visible);
+    })
+    .join(' ');
+}
+
+/**
+ * Mask the client address: the first 3 NON-SPACE characters stay visible, and
+ * every later alphanumeric character becomes '*'. Spaces and punctuation
+ * (commas, '#', '-', etc.) are kept so the shape is recognisable but the
+ * street number, apartment and detail are unreadable.
+ * E.g. "Calle 10 #5-23, Apto 302, Bogota" -> "Cal** **  **-**, **** ***, ******".
+ * Returns null for an empty/nullish input.
+ */
+function maskAddress(value?: string | null): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  let shown = 0;
+  let out = '';
+  for (const ch of trimmed) {
+    if (ch === ' ') {
+      out += ch;
+      continue;
+    }
+    if (shown < 3) {
+      out += ch;
+      shown += 1;
+      continue;
+    }
+    // Mask only alphanumerics (letters/digits, incl. accented); keep punctuation.
+    out += /[\p{L}\p{N}]/u.test(ch) ? '*' : ch;
+  }
+  return out;
+}
 
 interface VisitRow {
   workerId?: string;
   accountId?: string;
   scheduledTime?: number;
   status?: string;
+  clientName?: string;
+  clientAddress?: string;
 }
 
 interface WorkerRow {
@@ -113,12 +173,16 @@ export const handler = async (event: {
   const account = accountRes.Item as AccountRow | undefined;
   if (!worker || !account) return NOT_VALID;
 
-  // 4. Success: only the four display fields, nothing else.
+  // 4. Success: the display fields plus the MASKED client name/address. The raw
+  // clientName/clientAddress are masked here and never returned; visitReason is
+  // never returned at all.
   return {
     valid: true,
     workerName: worker.name ?? '',
     companyName: account.companyName ?? '',
     scheduledTime,
     photoUrl: await presignPhoto(worker.photoKey),
+    maskedClientName: maskName(visit.clientName),
+    maskedClientAddress: maskAddress(visit.clientAddress),
   };
 };

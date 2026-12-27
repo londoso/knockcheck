@@ -8,6 +8,8 @@ interface VisitView {
   companyName: string | null
   scheduledTime: number | null
   photoUrl: string | null
+  maskedClientName: string | null
+  maskedClientAddress: string | null
 }
 
 type State =
@@ -89,6 +91,18 @@ export default function Validate() {
         <dd>{view.companyName}</dd>
         <dt>Scheduled time</dt>
         <dd>{time}</dd>
+        {view.maskedClientName && (
+          <>
+            <dt>Client</dt>
+            <dd>{view.maskedClientName}</dd>
+          </>
+        )}
+        {view.maskedClientAddress && (
+          <>
+            <dt>Address</dt>
+            <dd>{view.maskedClientAddress}</dd>
+          </>
+        )}
       </dl>
       <p className="validate__warn">
         If you do not recognize this person or the service, do not let them in
