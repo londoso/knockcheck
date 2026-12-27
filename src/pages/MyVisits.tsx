@@ -9,6 +9,11 @@ interface MyVisitRow {
   companyName: string
   scheduledTime: number
   status: string | null
+  // Client details for the worker's OWN visits (owner's decision). These come
+  // only from myVisits, which returns this worker's visits alone.
+  clientName: string
+  clientAddress: string
+  visitReason: string
 }
 
 // A voucher ready to print: the visit and a freshly re-issued QR.
@@ -17,6 +22,9 @@ interface Voucher {
   workerName: string
   companyName: string
   scheduledTime: number
+  clientName: string
+  clientAddress: string
+  visitReason: string
   qrDataUrl: string
   link: string
 }
@@ -36,10 +44,12 @@ function onLocalDate(epochSeconds: number, dateStr: string): boolean {
 
 /**
  * The signed-in worker's own view. It calls the `myVisits` query, which returns
- * ONLY this worker's visits in a safe shape (no client PII). The worker picks a
- * day and prints QR vouchers for their own visits, reusing the same voucher
- * card/CSS as the staff Vouchers page. Each voucher re-issues a fresh token
- * (never stored raw); reissue is scoped so a worker can only reissue their own.
+ * ONLY this worker's visits, now including the client's name, address and visit
+ * reason for those visits (the owner's decision to show the assigned worker the
+ * client details). The worker picks a day and prints QR vouchers for their own
+ * visits, reusing the same voucher card/CSS as the staff Vouchers page. Each
+ * voucher re-issues a fresh token (never stored raw); reissue is scoped so a
+ * worker can only reissue their own.
  */
 export default function MyVisits() {
   const [rows, setRows] = useState<MyVisitRow[]>([])
@@ -70,6 +80,9 @@ export default function MyVisits() {
           companyName: v.companyName ?? '',
           scheduledTime: v.scheduledTime ?? 0,
           status: v.status ?? 'scheduled',
+          clientName: v.clientName ?? '',
+          clientAddress: v.clientAddress ?? '',
+          visitReason: v.visitReason ?? '',
         })),
       )
     } catch (err) {
@@ -115,6 +128,9 @@ export default function MyVisits() {
           workerName: v.workerName,
           companyName: v.companyName,
           scheduledTime: v.scheduledTime,
+          clientName: v.clientName,
+          clientAddress: v.clientAddress,
+          visitReason: v.visitReason,
           qrDataUrl: await QRCode.toDataURL(link, { width: 320, margin: 1 }),
           link,
         })
@@ -192,6 +208,11 @@ export default function MyVisits() {
               <div className="voucher__worker">{vc.workerName}</div>
               <div className="voucher__when">
                 {new Date(vc.scheduledTime * 1000).toLocaleString()}
+              </div>
+              <div className="voucher__client">
+                <div className="voucher__client-name">{vc.clientName}</div>
+                <div className="voucher__client-address">{vc.clientAddress}</div>
+                <div className="voucher__reason">Reason: {vc.visitReason}</div>
               </div>
               <img className="voucher__qr" src={vc.qrDataUrl} alt="Visit validation QR code" />
               <div className="voucher__note">

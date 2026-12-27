@@ -6,10 +6,14 @@ import { env } from '$amplify/env/my-visits';
  * A signed-in worker's own visits, in a safe shape.
  *
  * Resolve the caller's Cognito `sub` to their Worker row (through the
- * `byLoginSub` index), then return ONLY that worker's visits with no client
- * PII: worker name, company name, scheduled time and status. A caller with no
- * matching Worker row (e.g. company staff, or a worker not yet linked) gets an
- * empty list rather than any other worker's data.
+ * `byLoginSub` index), then return ONLY that worker's visits. By the owner's
+ * decision each item now carries the client's name, address and visit reason
+ * for the worker's OWN visits: worker name, company name, scheduled time,
+ * status, plus clientName/clientAddress/visitReason. The byLoginSub ->
+ * workerId scoping is unchanged, so a caller never sees another worker's or
+ * company's visits. A caller with no matching Worker row (e.g. company staff,
+ * or a worker not yet linked) gets an empty list. The public validateVisit
+ * surface is untouched and still masks these fields.
  *
  * shortcut: visits are read with a Scan + workerId filter because the Visit
  * table has no byWorkerId index. At hackathon scale this is fine; add a
@@ -29,6 +33,9 @@ interface VisitRow {
   workerId?: string;
   scheduledTime?: number;
   status?: string;
+  clientName?: string;
+  clientAddress?: string;
+  visitReason?: string;
 }
 
 interface MyVisitItem {
@@ -37,6 +44,9 @@ interface MyVisitItem {
   companyName: string;
   scheduledTime: number;
   status: string;
+  clientName: string;
+  clientAddress: string;
+  visitReason: string;
 }
 
 interface MyVisitsResult {
@@ -96,6 +106,11 @@ export const handler = async (event: {
         companyName,
         scheduledTime: Number(item.scheduledTime ?? 0),
         status: item.status ?? 'scheduled',
+        // Owner's decision: the assigned worker sees the client details for
+        // their OWN visits. Still scoped to this worker only (filter above).
+        clientName: item.clientName ?? '',
+        clientAddress: item.clientAddress ?? '',
+        visitReason: item.visitReason ?? '',
       });
     }
     lastKey = page.LastEvaluatedKey as Record<string, unknown> | undefined;

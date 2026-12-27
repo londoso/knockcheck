@@ -133,14 +133,22 @@ const schema = a.schema({
     message: a.string(),
   }),
 
-  // One visit as a worker may see it: no client PII, only what the worker's own
-  // day and voucher need. Mirrors the safe fields the Vouchers card renders.
+  // One visit as the signed-in worker sees it, for their own day and voucher.
+  // By the owner's decision the worker DOES see the client's name, address and
+  // visit reason for their OWN visits (clientName/clientAddress/visitReason):
+  // this exposes client PII to the assigned worker on purpose. The myVisits
+  // handler still returns ONLY the caller's own visits, so no other worker's or
+  // company's client data is reachable. The public validateVisit surface is
+  // unchanged and still masks these fields.
   MyVisitItem: a.customType({
     visitId: a.string(),
     workerName: a.string(),
     companyName: a.string(),
     scheduledTime: a.timestamp(),
     status: a.string(),
+    clientName: a.string(),
+    clientAddress: a.string(),
+    visitReason: a.string(),
   }),
 
   MyVisitsResult: a.customType({
