@@ -16,6 +16,7 @@ const DEMO_VIEW = {
   photoUrl: sampleWorkerPhoto,
   maskedClientName: 'Ca**** P****',
   maskedClientAddress: 'Cal** ** #*-**, ******',
+  visitReason: 'Plumbing repair',
 }
 
 interface VisitView {
@@ -26,6 +27,7 @@ interface VisitView {
   photoUrl: string | null
   maskedClientName: string | null
   maskedClientAddress: string | null
+  visitReason: string | null
 }
 
 type State =
@@ -92,6 +94,8 @@ export default function Validate() {
           <dd>{DEMO_VIEW.maskedClientName}</dd>
           <dt>Address</dt>
           <dd>{DEMO_VIEW.maskedClientAddress}</dd>
+          <dt>Reason</dt>
+          <dd>{DEMO_VIEW.visitReason}</dd>
         </dl>
         <p className="validate__warn">
           If you do not recognize this person or the service, do not let them in
@@ -150,6 +154,12 @@ export default function Validate() {
           <>
             <dt>Address</dt>
             <dd>{view.maskedClientAddress}</dd>
+          </>
+        )}
+        {view.visitReason && (
+          <>
+            <dt>Reason</dt>
+            <dd>{view.visitReason}</dd>
           </>
         )}
       </dl>

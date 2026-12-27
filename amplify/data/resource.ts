@@ -110,6 +110,9 @@ const schema = a.schema({
     // server; only these asterisk-masked forms do (masking in the handler).
     maskedClientName: a.string(),
     maskedClientAddress: a.string(),
+    // Visit reason, returned RAW (unmasked) on purpose: the owner wants the
+    // resident to see the full stated reason for the visit.
+    visitReason: a.string(),
   }),
 
   DeleteWorkerResult: a.customType({

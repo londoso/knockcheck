@@ -41,6 +41,8 @@ interface ValidateResult {
   // leave the server. null when the source field is empty or on NOT_VALID.
   maskedClientName: string | null;
   maskedClientAddress: string | null;
+  // Visit reason, returned RAW (never masked) by design. null on NOT_VALID.
+  visitReason: string | null;
 }
 
 const NOT_VALID: ValidateResult = {
@@ -51,6 +53,7 @@ const NOT_VALID: ValidateResult = {
   photoUrl: null,
   maskedClientName: null,
   maskedClientAddress: null,
+  visitReason: null,
 };
 
 /**
@@ -76,11 +79,13 @@ function maskName(value?: string | null): string | null {
 }
 
 /**
- * Mask the client address: the first 3 NON-SPACE characters stay visible, and
- * every later alphanumeric character becomes '*'. Spaces and punctuation
- * (commas, '#', '-', etc.) are kept so the shape is recognisable but the
- * street number, apartment and detail are unreadable.
- * E.g. "Calle 10 #5-23, Apto 302, Bogota" -> "Cal** **  **-**, **** ***, ******".
+ * Mask the client address: within EACH space-separated word, the first 3
+ * NON-SPACE characters stay visible and every later alphanumeric character
+ * becomes '*'. Spaces and punctuation (commas, '#', '-', etc.) are kept so the
+ * shape is recognisable but the street number, apartment and detail are harder
+ * to read. The counter resets at each space, so every word shows its own first
+ * 3 characters (short 1-2 char numbers stay fully visible).
+ * E.g. "Calle 10 #5-23, Apto 302, Bogota" -> "Cal** 10 #5-**, Apt* 302, Bog***".
  * Returns null for an empty/nullish input.
  */
 function maskAddress(value?: string | null): string | null {
@@ -92,6 +97,7 @@ function maskAddress(value?: string | null): string | null {
   for (const ch of trimmed) {
     if (ch === ' ') {
       out += ch;
+      shown = 0; // Reset per word: each space-separated word shows its own first 3.
       continue;
     }
     if (shown < 3) {
@@ -112,6 +118,7 @@ interface VisitRow {
   status?: string;
   clientName?: string;
   clientAddress?: string;
+  visitReason?: string;
 }
 
 interface WorkerRow {
@@ -174,8 +181,8 @@ export const handler = async (event: {
   if (!worker || !account) return NOT_VALID;
 
   // 4. Success: the display fields plus the MASKED client name/address. The raw
-  // clientName/clientAddress are masked here and never returned; visitReason is
-  // never returned at all.
+  // clientName/clientAddress are masked here and never returned. visitReason is
+  // returned RAW (unmasked) by design: the owner wants the resident to see it.
   return {
     valid: true,
     workerName: worker.name ?? '',
@@ -184,5 +191,6 @@ export const handler = async (event: {
     photoUrl: await presignPhoto(worker.photoKey),
     maskedClientName: maskName(visit.clientName),
     maskedClientAddress: maskAddress(visit.clientAddress),
+    visitReason: visit.visitReason ?? null,
   };
 };

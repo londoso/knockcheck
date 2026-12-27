@@ -19,6 +19,7 @@ interface VisitRow {
   // prints it); NEVER sent to the public validate surface.
   clientName: string
   clientAddress: string
+  visitReason: string
 }
 
 // A voucher ready to print: the visit, its worker, and a freshly re-issued QR.
@@ -28,6 +29,7 @@ interface Voucher {
   scheduledTime: number
   clientName: string
   clientAddress: string
+  visitReason: string
   qrDataUrl: string
   link: string
 }
@@ -71,6 +73,7 @@ export default function Vouchers() {
         status: x.status,
         clientName: x.clientName,
         clientAddress: x.clientAddress,
+        visitReason: x.visitReason,
       })),
     )
   }
@@ -119,6 +122,7 @@ export default function Vouchers() {
           scheduledTime: v.scheduledTime,
           clientName: v.clientName,
           clientAddress: v.clientAddress,
+          visitReason: v.visitReason,
           qrDataUrl: await QRCode.toDataURL(link, { width: 320, margin: 1 }),
           link,
         })
@@ -213,6 +217,7 @@ export default function Vouchers() {
               <div className="voucher__client">
                 <div className="voucher__client-name">{vc.clientName}</div>
                 <div className="voucher__client-address">{vc.clientAddress}</div>
+                <div className="voucher__reason">Reason: {vc.visitReason}</div>
               </div>
               <img className="voucher__qr" src={vc.qrDataUrl} alt="Visit validation QR code" />
               <div className="voucher__note">
