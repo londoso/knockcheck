@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import QRCode from 'qrcode'
-import sampleWorkerPhoto from '../assets/sample-worker.svg'
+// Real stock headshot for the example result card. Source: Pexels photo 2379004
+// (https://www.pexels.com/photo/2379004/). Pexels License: free to use, no
+// attribution required, commercial use and redistribution allowed.
+import sampleWorkerPhoto from '../assets/sample-worker.jpg'
 
 // The sample QR points at the public validate page of this deployed app so a
 // judge can scan it with no sign-in. "demo" is not a real token: no raw token
