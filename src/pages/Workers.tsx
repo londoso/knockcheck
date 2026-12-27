@@ -42,15 +42,16 @@ export default function Workers() {
       setError('Create a company account first.')
       return
     }
+    if (!photo) {
+      setError('A photo is required to register a worker.')
+      return
+    }
     try {
-      let photoKey: string | undefined
-      if (photo) {
-        // Private path; the public validate page only ever gets a short-lived
-        // presigned URL minted by the validate function, never the raw key.
-        const key = `worker-photos/${crypto.randomUUID()}-${photo.name}`
-        await uploadData({ path: key, data: photo }).result
-        photoKey = key
-      }
+      // Private path; the public validate page only ever gets a short-lived
+      // presigned URL minted by the validate function, never the raw key.
+      const key = `worker-photos/${crypto.randomUUID()}-${photo.name}`
+      await uploadData({ path: key, data: photo }).result
+      const photoKey = key
       const { errors } = await createWorker({
         name: name.trim(),
         accountId,
@@ -95,10 +96,11 @@ export default function Workers() {
               <input value={name} onChange={(e) => setName(e.target.value)} required />
             </label>
             <label>
-              Photo (optional)
+              Photo (required)
               <input
                 type="file"
                 accept="image/jpeg,image/png"
+                required
                 onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
               />
             </label>
