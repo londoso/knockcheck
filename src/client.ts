@@ -18,6 +18,13 @@ export const client = generateClient<Schema>()
  */
 export interface AccountInput {
   companyName: string
+  logoKey?: string
+}
+
+export interface AccountUpdateInput {
+  id: string
+  companyName?: string
+  logoKey?: string
 }
 
 export interface WorkerInput {
@@ -33,6 +40,11 @@ export interface WorkerInput {
 export function createAccount(input: AccountInput) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return client.models.Account.create(input as any)
+}
+
+export function updateAccount(input: AccountUpdateInput) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return client.models.Account.update(input as any)
 }
 
 export function createWorker(input: WorkerInput) {

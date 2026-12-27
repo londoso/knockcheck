@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import QRCode from 'qrcode'
 import { client } from '../client'
 import { useAccount } from '../hooks/useAccount'
+import { useLogoUrl } from '../hooks/useLogoUrl'
 import { validateUrl } from '../config'
 
 interface WorkerOption {
@@ -14,6 +15,10 @@ interface VisitRow {
   workerId: string
   scheduledTime: number
   status: string | null
+  // Staff-only client details. Safe to print on the voucher (the company
+  // prints it); NEVER sent to the public validate surface.
+  clientName: string
+  clientAddress: string
 }
 
 // A voucher ready to print: the visit, its worker, and a freshly re-issued QR.
@@ -21,6 +26,8 @@ interface Voucher {
   visitId: string
   workerName: string
   scheduledTime: number
+  clientName: string
+  clientAddress: string
   qrDataUrl: string
   link: string
 }
@@ -39,7 +46,8 @@ function onLocalDate(epochSeconds: number, dateStr: string): boolean {
 }
 
 export default function Vouchers() {
-  const { accountId, accounts, companyName } = useAccount()
+  const { accountId, accounts, companyName, logoKey } = useAccount()
+  const logoUrl = useLogoUrl(logoKey)
   const [workers, setWorkers] = useState<WorkerOption[]>([])
   const [visits, setVisits] = useState<VisitRow[]>([])
   const [date, setDate] = useState(() => toDateInputValue(new Date()))
@@ -61,6 +69,8 @@ export default function Vouchers() {
         workerId: x.workerId,
         scheduledTime: x.scheduledTime,
         status: x.status,
+        clientName: x.clientName,
+        clientAddress: x.clientAddress,
       })),
     )
   }
@@ -107,6 +117,8 @@ export default function Vouchers() {
           visitId: v.id,
           workerName: workerName(v.workerId),
           scheduledTime: v.scheduledTime,
+          clientName: v.clientName,
+          clientAddress: v.clientAddress,
           qrDataUrl: await QRCode.toDataURL(link, { width: 320, margin: 1 }),
           link,
         })
@@ -190,10 +202,17 @@ export default function Vouchers() {
         <div className="vouchers">
           {vouchers.map((vc) => (
             <article key={vc.visitId} className="voucher">
+              {logoUrl && (
+                <img className="voucher__logo" src={logoUrl} alt="Company logo" />
+              )}
               <div className="voucher__company">{companyName ?? 'KnockCheck'}</div>
               <div className="voucher__worker">{vc.workerName}</div>
               <div className="voucher__when">
                 {new Date(vc.scheduledTime * 1000).toLocaleString()}
+              </div>
+              <div className="voucher__client">
+                <div className="voucher__client-name">{vc.clientName}</div>
+                <div className="voucher__client-address">{vc.clientAddress}</div>
               </div>
               <img className="voucher__qr" src={vc.qrDataUrl} alt="Visit validation QR code" />
               <div className="voucher__note">

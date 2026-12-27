@@ -3,6 +3,7 @@ import Home from './pages/Home'
 import Workers from './pages/Workers'
 import Visits from './pages/Visits'
 import Vouchers from './pages/Vouchers'
+import Settings from './pages/Settings'
 import Validate from './pages/Validate'
 import StaffLayout from './components/StaffLayout'
 import './App.css'
@@ -18,6 +19,7 @@ import './App.css'
  *   /app/visits    schedule visits, show the QR
  *   /app/workers   list and add workers
  *   /app/vouchers  print QR vouchers by date (re-issues a fresh token each time)
+ *   /app/settings  edit company name and logo
  */
 export default function App() {
   return (
@@ -30,6 +32,7 @@ export default function App() {
         <Route path="visits" element={<Visits />} />
         <Route path="workers" element={<Workers />} />
         <Route path="vouchers" element={<Vouchers />} />
+        <Route path="settings" element={<Settings />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

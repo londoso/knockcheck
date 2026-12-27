@@ -25,6 +25,9 @@ const schema = a.schema({
   Account: a
     .model({
       companyName: a.string().required(),
+      // S3 key of the company logo (under `company-logos/*`), optional.
+      // Staff-only, owner-scoped like the rest of the row.
+      logoKey: a.string(),
     })
     .authorization((allow) => [allow.owner()]),
 

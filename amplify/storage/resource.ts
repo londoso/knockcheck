@@ -23,5 +23,12 @@ export const storage = defineStorage({
       allow.groups(['owner', 'admin']).to(['read', 'write', 'delete']),
       allow.authenticated.to(['read', 'write', 'delete']),
     ],
+    // Company logos. Same access shape as worker photos: owner/admin staff
+    // upload and read them, with the authenticated grant as a fallback. Not a
+    // public prefix; the app reads a logo via a short-lived presigned getUrl.
+    'company-logos/*': [
+      allow.groups(['owner', 'admin']).to(['read', 'write', 'delete']),
+      allow.authenticated.to(['read', 'write', 'delete']),
+    ],
   }),
 });

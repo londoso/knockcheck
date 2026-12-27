@@ -1,6 +1,8 @@
 import { Authenticator, ThemeProvider, createTheme } from '@aws-amplify/ui-react'
 import { NavLink, Outlet, Link } from 'react-router-dom'
 import { useGroups } from '../hooks/useGroups'
+import { useAccount } from '../hooks/useAccount'
+import { useLogoUrl } from '../hooks/useLogoUrl'
 import MyVisits from '../pages/MyVisits'
 
 /**
@@ -164,15 +166,36 @@ function AuthedArea({
     )
   }
 
+  return <StaffArea signOut={signOut} loginId={loginId} />
+}
+
+/**
+ * The company staff panel (owner/admin). Split into its own component so it can
+ * read the signed-in company's logo via hooks and show it in the header. The
+ * logo is presigned and company-scoped; it is empty until the owner uploads one
+ * in Settings.
+ */
+function StaffArea({
+  signOut,
+  loginId,
+}: {
+  signOut?: () => void
+  loginId?: string
+}) {
+  const { logoKey } = useAccount()
+  const logoUrl = useLogoUrl(logoKey)
+
   return (
     <div className="staff">
       <nav className="staff__nav">
         <Link to="/" className="staff__brand">
+          {logoUrl && <img className="staff__logo" src={logoUrl} alt="Company logo" />}
           KnockCheck
         </Link>
         <NavLink to="/app/visits">Visits</NavLink>
         <NavLink to="/app/workers">Workers</NavLink>
         <NavLink to="/app/vouchers">Vouchers</NavLink>
+        <NavLink to="/app/settings">Settings</NavLink>
         <span className="staff__spacer" />
         <span className="staff__who">{loginId}</span>
         <button className="btn btn--ghost" onClick={signOut}>
