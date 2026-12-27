@@ -451,14 +451,16 @@
 }
 
 .staff form input,
-.staff form select {
+.staff form select,
+.staff form textarea {
   background: #16171d;
   color: #f3f4f6;
   border-color: rgba(255, 255, 255, 0.18);
 }
 
 .staff form input:focus,
-.staff form select:focus {
+.staff form select:focus,
+.staff form textarea:focus {
   outline: none;
   border-color: #aa3bff;
 }
@@ -484,14 +486,21 @@ form label {
 }
 
 form input,
-form select {
+form select,
+form textarea {
   display: block;
   inline-size: 100%;
+  box-sizing: border-box;
   margin-block-start: 0.25rem;
   padding: 0.5rem;
   border: 1px solid #c9c7cf;
   border-radius: 6px;
   font: inherit;
+}
+
+form textarea {
+  resize: vertical;
+  min-block-size: 3.5rem;
 }
 
 table {
