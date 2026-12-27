@@ -6,6 +6,7 @@ import { useAccount } from '../hooks/useAccount'
 interface WorkerRow {
   id: string
   name: string
+  email?: string | null
   photoKey?: string | null
 }
 
@@ -13,6 +14,7 @@ export default function Workers() {
   const { accountId, accounts, createAccount, loading: accountLoading } = useAccount()
   const [workers, setWorkers] = useState<WorkerRow[]>([])
   const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
   const [photo, setPhoto] = useState<File | null>(null)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -26,7 +28,9 @@ export default function Workers() {
       setError(errors.map((e) => e.message).join(', '))
       return
     }
-    setWorkers(data.map((w) => ({ id: w.id, name: w.name, photoKey: w.photoKey })))
+    setWorkers(
+      data.map((w) => ({ id: w.id, name: w.name, email: w.email, photoKey: w.photoKey })),
+    )
   }
 
   useEffect(() => {
@@ -46,23 +50,49 @@ export default function Workers() {
       setError('A photo is required to register a worker.')
       return
     }
+    const workerEmail = email.trim().toLowerCase()
+    if (!workerEmail) {
+      setError('An email is required so the worker can sign in.')
+      return
+    }
     try {
       // Private path; the public validate page only ever gets a short-lived
       // presigned URL minted by the validate function, never the raw key.
       const key = `worker-photos/${crypto.randomUUID()}-${photo.name}`
       await uploadData({ path: key, data: photo }).result
       const photoKey = key
+
+      // Create the worker's own Cognito login (owner/admin only). Returns the
+      // new user's sub so we can scope that worker's visits to them. If the
+      // email already has a login, this links it and reports a clear message
+      // instead of crashing.
+      const { data: login, errors: loginErrors } = await client.mutations.createWorkerLogin({
+        email: workerEmail,
+      })
+      if (loginErrors) {
+        setError(loginErrors.map((er) => er.message).join(', '))
+        return
+      }
+      const loginSub = login?.loginSub ?? undefined
+
       const { errors } = await createWorker({
         name: name.trim(),
+        email: workerEmail,
         accountId,
         photoKey,
+        loginSub,
       })
       if (errors) {
         setError(errors.map((er) => er.message).join(', '))
         return
       }
-      setMessage('Worker added.')
+      setMessage(
+        login?.ok
+          ? 'Worker added. A sign-in invite was emailed to them.'
+          : `Worker added. ${login?.message ?? 'The email already had a login; it was linked to this worker.'}`,
+      )
       setName('')
+      setEmail('')
       setPhoto(null)
       void load()
     } catch (err) {
@@ -96,6 +126,15 @@ export default function Workers() {
               <input value={name} onChange={(e) => setName(e.target.value)} required />
             </label>
             <label>
+              Email (required — the worker signs in with this)
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </label>
+            <label>
               Photo (required)
               <input
                 type="file"
@@ -113,6 +152,7 @@ export default function Workers() {
         <thead>
           <tr>
             <th>Name</th>
+            <th>Email</th>
             <th>Photo</th>
           </tr>
         </thead>
@@ -120,6 +160,7 @@ export default function Workers() {
           {workers.map((w) => (
             <tr key={w.id}>
               <td>{w.name}</td>
+              <td>{w.email ?? '—'}</td>
               <td>{w.photoKey ? 'on file' : '—'}</td>
             </tr>
           ))}

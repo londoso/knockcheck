@@ -1,6 +1,11 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import {
+  DynamoDBDocumentClient,
+  UpdateCommand,
+  GetCommand,
+  QueryCommand,
+} from '@aws-sdk/lib-dynamodb';
 import { env } from '$amplify/env/reissue-visit-token';
 
 /**
@@ -20,7 +25,13 @@ import { env } from '$amplify/env/reissue-visit-token';
  *
  * - `newOpaqueToken()` yields 256 bits of entropy, URL-safe.
  * - Only `sha256(token)` is stored, never the raw token.
- * - The owner-scoped condition ensures a caller can only rotate their own visit.
+ * - Two callers may reissue, each scoped to their OWN visit:
+ *     - company staff: the owner-scoped condition (`owner = ${sub}::${username}`)
+ *       ensures a company can only rotate its own visit;
+ *     - the assigned worker: resolved from the caller's `sub` to their Worker
+ *       row (byLoginSub index); reissue is allowed only when the visit's
+ *       workerId matches that worker. A worker can never rotate another
+ *       worker's or another company's token.
  */
 
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
@@ -59,23 +70,55 @@ export const handler = async (event: {
   const username = event.identity?.username ?? sub;
   const owner = `${sub}::${username}`;
 
+  // Is the caller the worker assigned to this visit? Resolve sub -> Worker row,
+  // then require the visit's workerId to match that worker.
+  let workerScopedId: string | undefined;
+  const byLogin = await ddb.send(
+    new QueryCommand({
+      TableName: env.WORKER_TABLE_NAME,
+      IndexName: 'byLoginSub',
+      KeyConditionExpression: 'loginSub = :s',
+      ExpressionAttributeValues: { ':s': sub },
+      Limit: 1,
+    }),
+  );
+  const myWorker = byLogin.Items?.[0] as { id?: string } | undefined;
+  if (myWorker?.id) {
+    const visitRes = await ddb.send(
+      new GetCommand({ TableName: env.VISIT_TABLE_NAME, Key: { id: visitId } }),
+    );
+    const visit = visitRes.Item as { workerId?: string } | undefined;
+    if (visit?.workerId && visit.workerId === myWorker.id) {
+      workerScopedId = myWorker.id;
+    }
+  }
+
   const token = newOpaqueToken();
   const nowIso = new Date().toISOString();
 
-  // Rotate the stored hash. The condition guards that the visit exists and the
-  // caller owns it, so one company can never re-issue another company's token.
+  // Rotate the stored hash. Staff are scoped by the owner condition; a worker
+  // is scoped by their own workerId. Both guarantee a caller can only rotate a
+  // visit that is theirs, so no one can re-issue another party's token.
   await ddb.send(
     new UpdateCommand({
       TableName: env.VISIT_TABLE_NAME,
       Key: { id: visitId },
       UpdateExpression: 'SET tokenHash = :h, updatedAt = :u',
-      ConditionExpression: 'attribute_exists(id) AND #owner = :owner',
-      ExpressionAttributeNames: { '#owner': 'owner' },
-      ExpressionAttributeValues: {
-        ':h': sha256Hex(token), // store ONLY the hash; never the raw token
-        ':u': nowIso,
-        ':owner': owner,
-      },
+      ConditionExpression: workerScopedId
+        ? 'attribute_exists(id) AND workerId = :wid'
+        : 'attribute_exists(id) AND #owner = :owner',
+      ExpressionAttributeNames: workerScopedId ? undefined : { '#owner': 'owner' },
+      ExpressionAttributeValues: workerScopedId
+        ? {
+            ':h': sha256Hex(token),
+            ':u': nowIso,
+            ':wid': workerScopedId,
+          }
+        : {
+            ':h': sha256Hex(token), // store ONLY the hash; never the raw token
+            ':u': nowIso,
+            ':owner': owner,
+          },
     }),
   );
 

@@ -22,8 +22,10 @@ export interface AccountInput {
 
 export interface WorkerInput {
   name: string
+  email: string
   accountId: string
   photoKey?: string
+  loginSub?: string
 }
 
 export function createAccount(input: AccountInput) {

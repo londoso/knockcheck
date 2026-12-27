@@ -2,6 +2,8 @@ import { type ClientSchema, a, defineData } from '@aws-amplify/backend';
 import { validateVisit } from '../functions/validate/resource';
 import { scheduleVisit } from '../functions/schedule-visit/resource';
 import { reissueVisitToken } from '../functions/reissue-visit-token/resource';
+import { createWorkerLogin } from '../functions/create-worker-login/resource';
+import { myVisits } from '../functions/my-visits/resource';
 
 /**
  * KnockCheck data backend.
@@ -37,10 +39,18 @@ const schema = a.schema({
   Worker: a
     .model({
       name: a.string().required(),
+      // Login email for the worker's own Cognito user (Option A: the company
+      // sets it at registration). Required.
+      email: a.email().required(),
       // S3 key of the worker photo (under `worker-photos/*`); never public.
       photoKey: a.string(),
       accountId: a.id().required(),
+      // Cognito `sub` of the worker's own login, stored so `myVisits` can scope
+      // visits to the signed-in worker. Set by `createWorkerLogin`.
+      loginSub: a.string(),
     })
+    // Secondary index so `myVisits` resolves the caller's sub -> Worker row.
+    .secondaryIndexes((index) => [index('loginSub').name('byLoginSub')])
     .authorization((allow) => [allow.owner()]),
 
   // A scheduled visit and its per-visit QR token (stored only as a hash).
@@ -84,6 +94,30 @@ const schema = a.schema({
     photoUrl: a.string(),
   }),
 
+  CreateWorkerLoginResult: a.customType({
+    // true when a Cognito user was created or already belonged to this worker;
+    // false with a human-readable `message` when the email is unavailable.
+    ok: a.boolean(),
+    loginSub: a.string(),
+    message: a.string(),
+  }),
+
+  // One visit as a worker may see it: no client PII, only what the worker's own
+  // day and voucher need. Mirrors the safe fields the Vouchers card renders.
+  MyVisitItem: a.customType({
+    visitId: a.string(),
+    workerName: a.string(),
+    companyName: a.string(),
+    scheduledTime: a.timestamp(),
+    status: a.string(),
+  }),
+
+  MyVisitsResult: a.customType({
+    workerName: a.string(),
+    companyName: a.string(),
+    visits: a.ref('MyVisitItem').array(),
+  }),
+
   // Custom mutation: mint a token, store only its hash, return the raw token
   // once. Signed-in company staff only.
   scheduleVisit: a
@@ -111,6 +145,30 @@ const schema = a.schema({
     })
     .returns(a.ref('ReissueVisitTokenResult'))
     .handler(a.handler.function(reissueVisitToken))
+    .authorization((allow) => [allow.authenticated()]),
+
+  // Custom mutation: create the worker's own Cognito login (Option A). Called
+  // by company staff (owner/admin) when registering a worker: it creates a
+  // Cognito user for the email in the `worker` group, emails the invite, and
+  // returns the new user's `sub` so the caller stores it on the Worker row.
+  // Restricted to the owner and admin groups.
+  createWorkerLogin: a
+    .mutation()
+    .arguments({
+      email: a.email().required(),
+    })
+    .returns(a.ref('CreateWorkerLoginResult'))
+    .handler(a.handler.function(createWorkerLogin))
+    .authorization((allow) => [allow.groups(['owner', 'admin'])]),
+
+  // Custom query: a signed-in worker reads ONLY their own visits, in a safe
+  // shape with no client PII. The handler resolves the caller's sub to their
+  // Worker row and returns that worker's visits only. Any authenticated user
+  // may call it, but a non-worker (no matching Worker row) gets an empty list.
+  myVisits: a
+    .query()
+    .returns(a.ref('MyVisitsResult'))
+    .handler(a.handler.function(myVisits))
     .authorization((allow) => [allow.authenticated()]),
 
   // The ONE public surface: resolve a token, apply the 24h check in code,

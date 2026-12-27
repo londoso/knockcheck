@@ -7,6 +7,8 @@ import { storage } from './storage/resource';
 import { validateVisit } from './functions/validate/resource';
 import { scheduleVisit } from './functions/schedule-visit/resource';
 import { reissueVisitToken } from './functions/reissue-visit-token/resource';
+import { createWorkerLogin } from './functions/create-worker-login/resource';
+import { myVisits } from './functions/my-visits/resource';
 
 /**
  * KnockCheck backend wiring.
@@ -23,6 +25,8 @@ const backend = defineBackend({
   validateVisit,
   scheduleVisit,
   reissueVisitToken,
+  createWorkerLogin,
+  myVisits,
 });
 
 const tables = backend.data.resources.tables;
@@ -33,6 +37,8 @@ const accountTable = tables['Account'];
 const validateFn = backend.validateVisit.resources.lambda;
 const scheduleFn = backend.scheduleVisit.resources.lambda;
 const reissueFn = backend.reissueVisitToken.resources.lambda;
+const myVisitsFn = backend.myVisits.resources.lambda;
+const createWorkerLoginFn = backend.createWorkerLogin.resources.lambda;
 
 // validateVisit: read-only on the three tables it joins, plus presign reads on
 // the worker photo bucket. No writes. Grants go on the lambda; env vars go on
@@ -64,7 +70,49 @@ visitTable.grantWriteData(scheduleFn);
 backend.scheduleVisit.addEnvironment('VISIT_TABLE_NAME', visitTable.tableName);
 
 // reissueVisitToken: rotates the tokenHash on an existing Visit row (mints a
-// fresh token, stores only its hash). Writes only, scoped by the owner guard in
-// the handler's condition expression.
+// fresh token, stores only its hash). Writes the Visit, and now also READS the
+// Visit and Worker tables (plus the byLoginSub index) to let the assigned
+// worker re-issue only their own visit. Scoped by the handler's condition.
 visitTable.grantWriteData(reissueFn);
+visitTable.grantReadData(reissueFn);
+workerTable.grantReadData(reissueFn);
+reissueFn.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['dynamodb:Query'],
+    resources: [`${workerTable.tableArn}/index/*`],
+  }),
+);
 backend.reissueVisitToken.addEnvironment('VISIT_TABLE_NAME', visitTable.tableName);
+backend.reissueVisitToken.addEnvironment('WORKER_TABLE_NAME', workerTable.tableName);
+
+// myVisits: a signed-in worker reads only their own visits. Reads the Worker
+// table (resolve sub -> worker via byLoginSub index), the Account table (for
+// the company name) and the Visit table (filter by workerId). No writes.
+workerTable.grantReadData(myVisitsFn);
+accountTable.grantReadData(myVisitsFn);
+visitTable.grantReadData(myVisitsFn);
+myVisitsFn.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['dynamodb:Query'],
+    resources: [`${workerTable.tableArn}/index/*`],
+  }),
+);
+backend.myVisits.addEnvironment('WORKER_TABLE_NAME', workerTable.tableName);
+backend.myVisits.addEnvironment('ACCOUNT_TABLE_NAME', accountTable.tableName);
+backend.myVisits.addEnvironment('VISIT_TABLE_NAME', visitTable.tableName);
+
+// createWorkerLogin: company staff create the worker's Cognito login. Needs the
+// user pool id and the Cognito admin actions to create the user, verify the
+// email, add them to the `worker` group, and look an existing user up.
+const userPool = backend.auth.resources.userPool;
+backend.createWorkerLogin.addEnvironment('USER_POOL_ID', userPool.userPoolId);
+createWorkerLoginFn.addToRolePolicy(
+  new PolicyStatement({
+    actions: [
+      'cognito-idp:AdminCreateUser',
+      'cognito-idp:AdminAddUserToGroup',
+      'cognito-idp:AdminGetUser',
+    ],
+    resources: [userPool.userPoolArn],
+  }),
+);

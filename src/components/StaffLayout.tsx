@@ -1,5 +1,7 @@
 import { Authenticator, ThemeProvider, createTheme } from '@aws-amplify/ui-react'
 import { NavLink, Outlet, Link } from 'react-router-dom'
+import { useGroups } from '../hooks/useGroups'
+import MyVisits from '../pages/MyVisits'
 
 /**
  * Branded header shown above the Authenticator form on both the Sign In and
@@ -108,27 +110,78 @@ export default function StaffLayout() {
       <div className="auth-shell">
         <Authenticator components={authComponents}>
           {({ signOut, user }) => (
-            <div className="staff">
-            <nav className="staff__nav">
-              <Link to="/" className="staff__brand">
-                KnockCheck
-              </Link>
-              <NavLink to="/app/visits">Visits</NavLink>
-              <NavLink to="/app/workers">Workers</NavLink>
-              <NavLink to="/app/vouchers">Vouchers</NavLink>
-              <span className="staff__spacer" />
-              <span className="staff__who">{user?.signInDetails?.loginId}</span>
-              <button className="btn btn--ghost" onClick={signOut}>
-                Sign out
-              </button>
-            </nav>
-            <main className="staff__main">
-              <Outlet />
-            </main>
-          </div>
+            <AuthedArea signOut={signOut} loginId={user?.signInDetails?.loginId} />
           )}
         </Authenticator>
       </div>
     </ThemeProvider>
+  )
+}
+
+/**
+ * Route the signed-in user by Cognito group. A `worker`-group user (and no
+ * staff group) lands on their own view — never the company staff panel. A
+ * company user (owner/admin) keeps the unchanged staff area.
+ */
+function AuthedArea({
+  signOut,
+  loginId,
+}: {
+  signOut?: () => void
+  loginId?: string
+}) {
+  const groups = useGroups()
+
+  if (groups === null) {
+    return (
+      <div className="staff">
+        <main className="staff__main">
+          <p>Loading…</p>
+        </main>
+      </div>
+    )
+  }
+
+  const isWorker = groups.includes('worker') && !groups.includes('owner') && !groups.includes('admin')
+
+  if (isWorker) {
+    return (
+      <div className="staff">
+        <nav className="staff__nav">
+          <Link to="/" className="staff__brand">
+            KnockCheck
+          </Link>
+          <span className="staff__spacer" />
+          <span className="staff__who">{loginId}</span>
+          <button className="btn btn--ghost" onClick={signOut}>
+            Sign out
+          </button>
+        </nav>
+        <main className="staff__main">
+          <MyVisits />
+        </main>
+      </div>
+    )
+  }
+
+  return (
+    <div className="staff">
+      <nav className="staff__nav">
+        <Link to="/" className="staff__brand">
+          KnockCheck
+        </Link>
+        <NavLink to="/app/visits">Visits</NavLink>
+        <NavLink to="/app/workers">Workers</NavLink>
+        <NavLink to="/app/vouchers">Vouchers</NavLink>
+        <span className="staff__spacer" />
+        <span className="staff__who">{loginId}</span>
+        <button className="btn btn--ghost" onClick={signOut}>
+          Sign out
+        </button>
+      </nav>
+      <main className="staff__main">
+        <Outlet />
+      </main>
+    </div>
   )
 }
