@@ -5,7 +5,7 @@ import { defineFunction } from '@aws-amplify/backend';
  *
  * Backs the `deleteVisit` custom mutation. Deletes a scheduled Visit row
  * (owner-scoped: the handler verifies the row belongs to the caller) and, when
- * the assigned worker has notifyByEmail=true, sends the worker the CANCELLED
+ * the assigned worker has notifyOnCancelled=true, sends the worker the CANCELLED
  * email via SES. The email carries only worker-safe fields (date/time, worker
  * name, company) -- never any client PII.
  *

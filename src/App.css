@@ -303,7 +303,14 @@
   background: #b71e31;
 }
 
-/* Per-worker email-notification toggle in the Workers table. */
+/* Per-worker email-notification toggles in the Workers table. */
+.notify-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  align-items: flex-start;
+}
+
 .notify-toggle {
   display: inline-flex;
   align-items: center;

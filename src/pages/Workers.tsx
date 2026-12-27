@@ -8,7 +8,8 @@ interface WorkerRow {
   name: string
   email?: string | null
   photoKey?: string | null
-  notifyByEmail?: boolean | null
+  notifyOnScheduled?: boolean | null
+  notifyOnCancelled?: boolean | null
 }
 
 export default function Workers() {
@@ -35,7 +36,8 @@ export default function Workers() {
         name: w.name,
         email: w.email,
         photoKey: w.photoKey,
-        notifyByEmail: w.notifyByEmail,
+        notifyOnScheduled: w.notifyOnScheduled,
+        notifyOnCancelled: w.notifyOnCancelled,
       })),
     )
   }
@@ -61,17 +63,21 @@ export default function Workers() {
     }
   }
 
-  async function toggleNotify(id: string, next: boolean) {
+  async function toggleNotify(
+    id: string,
+    field: 'notifyOnScheduled' | 'notifyOnCancelled',
+    next: boolean,
+  ) {
     setError('')
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { errors } = await client.models.Worker.update({ id, notifyByEmail: next } as any)
+      const { errors } = await client.models.Worker.update({ id, [field]: next } as any)
       if (errors) {
         setError(errors.map((er) => er.message).join(', '))
         return
       }
       setWorkers((prev) =>
-        prev.map((w) => (w.id === id ? { ...w, notifyByEmail: next } : w)),
+        prev.map((w) => (w.id === id ? { ...w, [field]: next } : w)),
       )
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -210,14 +216,28 @@ export default function Workers() {
               <td>{w.email ?? '—'}</td>
               <td>{w.photoKey ? 'on file' : '—'}</td>
               <td>
-                <label className="notify-toggle">
-                  <input
-                    type="checkbox"
-                    checked={Boolean(w.notifyByEmail)}
-                    onChange={(e) => void toggleNotify(w.id, e.target.checked)}
-                  />
-                  Email this worker on visit scheduled/cancelled
-                </label>
+                <div className="notify-toggles">
+                  <label className="notify-toggle">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(w.notifyOnScheduled)}
+                      onChange={(e) =>
+                        void toggleNotify(w.id, 'notifyOnScheduled', e.target.checked)
+                      }
+                    />
+                    Scheduled
+                  </label>
+                  <label className="notify-toggle">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(w.notifyOnCancelled)}
+                      onChange={(e) =>
+                        void toggleNotify(w.id, 'notifyOnCancelled', e.target.checked)
+                      }
+                    />
+                    Cancelled
+                  </label>
+                </div>
               </td>
               <td>
                 <button className="btn btn--danger" onClick={() => void removeWorker(w.id)}>

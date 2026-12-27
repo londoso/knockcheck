@@ -26,7 +26,8 @@ export interface WorkerInput {
   accountId: string
   photoKey?: string
   loginSub?: string
-  notifyByEmail?: boolean
+  notifyOnScheduled?: boolean
+  notifyOnCancelled?: boolean
 }
 
 export function createAccount(input: AccountInput) {

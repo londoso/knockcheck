@@ -7,7 +7,7 @@ import { notifyWorker } from '../shared/notify';
 interface WorkerRow {
   name?: string;
   email?: string;
-  notifyByEmail?: boolean;
+  notifyOnScheduled?: boolean;
 }
 
 interface AccountRow {
@@ -105,7 +105,7 @@ export const handler = async (event: {
       new GetCommand({ TableName: env.WORKER_TABLE_NAME, Key: { id: workerId } }),
     );
     const worker = workerRes.Item as WorkerRow | undefined;
-    if (worker?.notifyByEmail && worker.email) {
+    if (worker?.notifyOnScheduled && worker.email) {
       const accountRes = await ddb.send(
         new GetCommand({ TableName: env.ACCOUNT_TABLE_NAME, Key: { id: accountId } }),
       );

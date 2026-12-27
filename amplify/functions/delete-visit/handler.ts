@@ -7,7 +7,7 @@ import { notifyWorker } from '../shared/notify';
  * Delete a scheduled visit, owner-scoped, and notify the worker if subscribed.
  *
  * Ownership is verified against the stored owner field before any delete. If
- * the assigned worker has notifyByEmail=true, the CANCELLED email is sent
+ * the assigned worker has notifyOnCancelled=true, the CANCELLED email is sent
  * (worker-safe fields only) BEFORE the row is removed, so the worker/company
  * details are still available to build the message. The notification is
  * best-effort and never blocks the deletion.
@@ -26,7 +26,7 @@ interface VisitRow {
 interface WorkerRow {
   name?: string;
   email?: string;
-  notifyByEmail?: boolean;
+  notifyOnCancelled?: boolean;
 }
 
 interface AccountRow {
@@ -73,7 +73,7 @@ export const handler = async (event: {
         new GetCommand({ TableName: env.WORKER_TABLE_NAME, Key: { id: visit.workerId } }),
       );
       const worker = workerRes.Item as WorkerRow | undefined;
-      if (worker?.notifyByEmail && worker.email) {
+      if (worker?.notifyOnCancelled && worker.email) {
         let companyName = '';
         if (visit.accountId) {
           const accountRes = await ddb.send(

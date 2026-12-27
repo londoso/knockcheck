@@ -50,10 +50,12 @@ const schema = a.schema({
       // Cognito `sub` of the worker's own login, stored so `myVisits` can scope
       // visits to the signed-in worker. Set by `createWorkerLogin`.
       loginSub: a.string(),
-      // When true, the worker is emailed (at Worker.email) on each visit
-      // scheduled for them or cancelled. Only worker-safe fields are sent
+      // Two independent email subscriptions. When true, the worker is emailed
+      // (at Worker.email) on that event: notifyOnScheduled for a new visit,
+      // notifyOnCancelled for a cancellation. Only worker-safe fields are sent
       // (date/time, their name, company) -- never any client PII.
-      notifyByEmail: a.boolean().default(false),
+      notifyOnScheduled: a.boolean().default(false),
+      notifyOnCancelled: a.boolean().default(false),
     })
     // Secondary index so `myVisits` resolves the caller's sub -> Worker row.
     .secondaryIndexes((index) => [index('loginSub').name('byLoginSub')])
@@ -195,7 +197,7 @@ const schema = a.schema({
     .authorization((allow) => [allow.authenticated()]),
 
   // Custom mutation: delete a scheduled visit and, when the assigned worker has
-  // notifyByEmail=true, send them the CANCELLED email (worker-safe fields only,
+  // notifyOnCancelled=true, send them the CANCELLED email (worker-safe fields only,
   // no client PII). Owner-scoped in the handler. Signed-in company staff only.
   // Named `removeVisit` (not `deleteVisit`) because Amplify auto-generates a
   // `deleteVisit` mutation for the Visit model; a custom op of that name
