@@ -50,10 +50,14 @@ export const handler = async (event: {
   }
 
   // The signed-in caller owns the row; owner-based auth scopes writes to them.
-  const owner = event.identity?.sub ?? event.identity?.username;
-  if (!owner) {
+  // Owner-auth stores the value as `${sub}::${username}`, so the condition must
+  // match that same form. When username is absent, fall back to sub (`sub::sub`).
+  const sub = event.identity?.sub;
+  if (!sub) {
     throw new Error('unauthenticated');
   }
+  const username = event.identity?.username ?? sub;
+  const owner = `${sub}::${username}`;
 
   const token = newOpaqueToken();
   const nowIso = new Date().toISOString();

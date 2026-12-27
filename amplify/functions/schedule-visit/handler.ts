@@ -49,10 +49,15 @@ export const handler = async (event: {
   }
 
   // The signed-in caller owns the row, so owner-based auth scopes reads to them.
-  const owner = event.identity?.sub ?? event.identity?.username;
-  if (!owner) {
+  // Amplify owner-auth compares the stored value against `${sub}::${username}`,
+  // so the owner field must carry both. When username is absent, fall back to
+  // sub so it becomes `sub::sub` (matching how the Worker model is written).
+  const sub = event.identity?.sub;
+  if (!sub) {
     throw new Error('unauthenticated');
   }
+  const username = event.identity?.username ?? sub;
+  const owner = `${sub}::${username}`;
 
   const token = newOpaqueToken();
   const visitId = randomBytes(16).toString('hex');
