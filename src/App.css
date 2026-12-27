@@ -29,6 +29,157 @@
   font-size: 0.95rem;
 }
 
+.landing__cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.landing__section {
+  inline-size: 100%;
+  max-inline-size: 640px;
+  margin-block-start: 1rem;
+}
+
+.landing__h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.25rem, 3vw, 1.6rem);
+}
+
+/* How it works: three steps in a row, stacked on narrow screens. */
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.step__icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.step__title {
+  font-weight: 700;
+}
+
+.step__line {
+  font-size: 0.9rem;
+  opacity: 0.8;
+  max-inline-size: 22ch;
+}
+
+/* Try it: the scannable sample QR on a white chip so a camera can read it. */
+.landing__qr {
+  display: flex;
+  justify-content: center;
+}
+
+.landing__qr-img {
+  inline-size: 220px;
+  block-size: 220px;
+  background: #fff;
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.landing__qr-ph {
+  display: block;
+}
+
+.landing__caption {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+/* Sample result card: a static mockup of the resident's confirmation view. */
+.landing__example-label {
+  margin: 0 0 0.6rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.result-card {
+  margin-inline: auto;
+  max-inline-size: 320px;
+  padding: 1.5rem 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  text-align: center;
+}
+
+.result-card__avatar {
+  inline-size: 72px;
+  block-size: 72px;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  background: #aa3bff;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.result-card__name {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.result-card__company {
+  opacity: 0.8;
+  margin-block-end: 0.75rem;
+}
+
+.result-card__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.4rem;
+  border-block-start: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.95rem;
+}
+
+.result-card__label {
+  opacity: 0.6;
+}
+
+.result-card__valid {
+  color: #3ddc84;
+  font-weight: 700;
+}
+
+.landing__trust {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+@media (max-width: 560px) {
+  .steps {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
