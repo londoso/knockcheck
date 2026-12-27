@@ -49,6 +49,13 @@ export default function Home() {
 
   return (
     <main className="landing">
+      <header className="landing__header">
+        <span className="landing__wordmark">KnockCheck</span>
+        <Link to="/app" className="btn btn--primary">
+          Company sign in
+        </Link>
+      </header>
+
       <h1 className="landing__title">KnockCheck</h1>
       <p className="landing__tagline">
         Know who is knocking before you open the door.
@@ -59,15 +66,6 @@ export default function Home() {
         resident scans it to confirm who is knocking: name, company, time, and
         photo. No app and no sign-in for the resident.
       </p>
-
-      <div className="landing__cta">
-        <Link to="/app" className="btn btn--primary">
-          Company sign in
-        </Link>
-        <Link to="/v/demo" className="btn btn--ghost">
-          Someone knocking? Scan their QR
-        </Link>
-      </div>
 
       <section className="landing__section" aria-labelledby="how-it-works">
         <h2 id="how-it-works" className="landing__h2">
