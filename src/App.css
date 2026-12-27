@@ -293,6 +293,30 @@
   color: inherit;
 }
 
+.btn--danger {
+  background: #d7263d;
+  color: #fff;
+  padding: 0.4rem 0.8rem;
+}
+
+.btn--danger:hover {
+  background: #b71e31;
+}
+
+/* Per-worker email-notification toggle in the Workers table. */
+.notify-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.notify-toggle input {
+  inline-size: auto;
+  margin: 0;
+}
+
 /* Auth: branded sign-in / sign-up screen.
    The Amplify Authenticator card is themed in StaffLayout via createTheme; this
    wraps it in a centered dark page with the KnockCheck wordmark + tagline. */

@@ -10,6 +10,12 @@ import { reissueVisitToken } from './functions/reissue-visit-token/resource';
 import { createWorkerLogin } from './functions/create-worker-login/resource';
 import { myVisits } from './functions/my-visits/resource';
 import { postConfirmation } from './functions/post-confirmation/resource';
+import { deleteWorker } from './functions/delete-worker/resource';
+import { deleteVisit } from './functions/delete-visit/resource';
+
+// SES from-address for worker notifications. A verified SES identity in this
+// account (SES is in production access, so recipients need not be verified).
+const SES_FROM_ADDRESS = 'londoso@gmail.com';
 
 /**
  * KnockCheck backend wiring.
@@ -29,6 +35,8 @@ const backend = defineBackend({
   createWorkerLogin,
   myVisits,
   postConfirmation,
+  deleteWorker,
+  deleteVisit,
 });
 
 const tables = backend.data.resources.tables;
@@ -41,6 +49,8 @@ const scheduleFn = backend.scheduleVisit.resources.lambda;
 const reissueFn = backend.reissueVisitToken.resources.lambda;
 const myVisitsFn = backend.myVisits.resources.lambda;
 const createWorkerLoginFn = backend.createWorkerLogin.resources.lambda;
+const deleteWorkerFn = backend.deleteWorker.resources.lambda;
+const deleteVisitFn = backend.deleteVisit.resources.lambda;
 
 // validateVisit: read-only on the three tables it joins, plus presign reads on
 // the worker photo bucket. No writes. Grants go on the lambda; env vars go on
@@ -68,8 +78,21 @@ photoBucket.grantRead(validateFn);
 backend.validateVisit.addEnvironment('PHOTO_BUCKET_NAME', photoBucket.bucketName);
 
 // scheduleVisit: writes a new Visit row (mints the token, stores only its hash).
+// Also reads the Worker and Account tables so a subscribed worker can be
+// emailed (worker-safe fields only) on schedule, and holds ses:SendEmail.
 visitTable.grantWriteData(scheduleFn);
+workerTable.grantReadData(scheduleFn);
+accountTable.grantReadData(scheduleFn);
+scheduleFn.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['ses:SendEmail'],
+    resources: ['*'],
+  }),
+);
 backend.scheduleVisit.addEnvironment('VISIT_TABLE_NAME', visitTable.tableName);
+backend.scheduleVisit.addEnvironment('WORKER_TABLE_NAME', workerTable.tableName);
+backend.scheduleVisit.addEnvironment('ACCOUNT_TABLE_NAME', accountTable.tableName);
+backend.scheduleVisit.addEnvironment('SES_FROM_ADDRESS', SES_FROM_ADDRESS);
 
 // reissueVisitToken: rotates the tokenHash on an existing Visit row (mints a
 // fresh token, stores only its hash). Writes the Visit, and now also READS the
@@ -118,6 +141,44 @@ createWorkerLoginFn.addToRolePolicy(
     resources: [userPool.userPoolArn],
   }),
 );
+
+// deleteWorker: removes a worker fully. Reads the Worker table (load + verify
+// owner), writes it (delete the row), deletes the S3 photo, and deletes the
+// worker's Cognito login (AdminDeleteUser; ListUsers to resolve sub -> username
+// so the email is freed).
+workerTable.grantReadData(deleteWorkerFn);
+workerTable.grantWriteData(deleteWorkerFn);
+photoBucket.grantReadWrite(deleteWorkerFn);
+backend.deleteWorker.addEnvironment('WORKER_TABLE_NAME', workerTable.tableName);
+backend.deleteWorker.addEnvironment('PHOTO_BUCKET_NAME', photoBucket.bucketName);
+backend.deleteWorker.addEnvironment('USER_POOL_ID', userPool.userPoolId);
+deleteWorkerFn.addToRolePolicy(
+  new PolicyStatement({
+    actions: [
+      'cognito-idp:AdminDeleteUser',
+      'cognito-idp:ListUsers',
+    ],
+    resources: [userPool.userPoolArn],
+  }),
+);
+
+// deleteVisit: deletes a Visit row (load + verify owner, then delete), reads the
+// Worker and Account tables to build the CANCELLED email, and holds
+// ses:SendEmail to send it to a subscribed worker (worker-safe fields only).
+visitTable.grantReadData(deleteVisitFn);
+visitTable.grantWriteData(deleteVisitFn);
+workerTable.grantReadData(deleteVisitFn);
+accountTable.grantReadData(deleteVisitFn);
+deleteVisitFn.addToRolePolicy(
+  new PolicyStatement({
+    actions: ['ses:SendEmail'],
+    resources: ['*'],
+  }),
+);
+backend.deleteVisit.addEnvironment('VISIT_TABLE_NAME', visitTable.tableName);
+backend.deleteVisit.addEnvironment('WORKER_TABLE_NAME', workerTable.tableName);
+backend.deleteVisit.addEnvironment('ACCOUNT_TABLE_NAME', accountTable.tableName);
+backend.deleteVisit.addEnvironment('SES_FROM_ADDRESS', SES_FROM_ADDRESS);
 
 // post-confirmation trigger: a new self-signup is added to the `owner` group,
 // but only when they are in no group yet (so a worker, already in `worker` at

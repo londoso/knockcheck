@@ -1,7 +1,18 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, PutCommand, GetCommand } from '@aws-sdk/lib-dynamodb';
 import { env } from '$amplify/env/schedule-visit';
+import { notifyWorker } from '../shared/notify';
+
+interface WorkerRow {
+  name?: string;
+  email?: string;
+  notifyByEmail?: boolean;
+}
+
+interface AccountRow {
+  companyName?: string;
+}
 
 /**
  * Mint a visit token and persist only its hash.
@@ -85,6 +96,32 @@ export const handler = async (event: {
       ConditionExpression: 'attribute_not_exists(id)',
     }),
   );
+
+  // Notify the assigned worker if they are subscribed. Worker-safe fields only
+  // (date/time, their name, company) -- never any client PII. Best-effort: a
+  // failed or unsubscribed notification never fails the scheduling.
+  try {
+    const workerRes = await ddb.send(
+      new GetCommand({ TableName: env.WORKER_TABLE_NAME, Key: { id: workerId } }),
+    );
+    const worker = workerRes.Item as WorkerRow | undefined;
+    if (worker?.notifyByEmail && worker.email) {
+      const accountRes = await ddb.send(
+        new GetCommand({ TableName: env.ACCOUNT_TABLE_NAME, Key: { id: accountId } }),
+      );
+      const companyName = (accountRes.Item as AccountRow | undefined)?.companyName ?? '';
+      await notifyWorker({
+        fromAddress: env.SES_FROM_ADDRESS,
+        toAddress: worker.email,
+        kind: 'scheduled',
+        workerName: worker.name ?? '',
+        companyName,
+        scheduledTime: Number(scheduledTime),
+      });
+    }
+  } catch {
+    // Notification is best-effort; the visit is already scheduled.
+  }
 
   return { visitId, token };
 };

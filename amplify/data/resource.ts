@@ -4,6 +4,8 @@ import { scheduleVisit } from '../functions/schedule-visit/resource';
 import { reissueVisitToken } from '../functions/reissue-visit-token/resource';
 import { createWorkerLogin } from '../functions/create-worker-login/resource';
 import { myVisits } from '../functions/my-visits/resource';
+import { deleteWorker } from '../functions/delete-worker/resource';
+import { deleteVisit } from '../functions/delete-visit/resource';
 
 /**
  * KnockCheck data backend.
@@ -48,6 +50,10 @@ const schema = a.schema({
       // Cognito `sub` of the worker's own login, stored so `myVisits` can scope
       // visits to the signed-in worker. Set by `createWorkerLogin`.
       loginSub: a.string(),
+      // When true, the worker is emailed (at Worker.email) on each visit
+      // scheduled for them or cancelled. Only worker-safe fields are sent
+      // (date/time, their name, company) -- never any client PII.
+      notifyByEmail: a.boolean().default(false),
     })
     // Secondary index so `myVisits` resolves the caller's sub -> Worker row.
     .secondaryIndexes((index) => [index('loginSub').name('byLoginSub')])
@@ -92,6 +98,16 @@ const schema = a.schema({
     companyName: a.string(),
     scheduledTime: a.timestamp(),
     photoUrl: a.string(),
+  }),
+
+  DeleteWorkerResult: a.customType({
+    ok: a.boolean(),
+    message: a.string(),
+  }),
+
+  DeleteVisitResult: a.customType({
+    ok: a.boolean(),
+    message: a.string(),
   }),
 
   CreateWorkerLoginResult: a.customType({
@@ -160,6 +176,38 @@ const schema = a.schema({
     .returns(a.ref('CreateWorkerLoginResult'))
     .handler(a.handler.function(createWorkerLogin))
     .authorization((allow) => [allow.groups(['owner', 'admin'])]),
+
+  // Custom mutation: delete a worker fully. The S3 photo delete and the Cognito
+  // AdminDeleteUser (to free the email) need admin privileges the browser does
+  // not have, so this runs in a Lambda. It is owner-scoped in the handler: the
+  // Worker row is loaded and its owner is checked against the caller before any
+  // deletion. Signed-in company staff only.
+  // Named `removeWorker` (not `deleteWorker`) because Amplify auto-generates a
+  // `deleteWorker` mutation for the Worker model; a custom op of that name
+  // collides. This is the full-cleanup delete (row + photo + Cognito login).
+  removeWorker: a
+    .mutation()
+    .arguments({
+      workerId: a.id().required(),
+    })
+    .returns(a.ref('DeleteWorkerResult'))
+    .handler(a.handler.function(deleteWorker))
+    .authorization((allow) => [allow.authenticated()]),
+
+  // Custom mutation: delete a scheduled visit and, when the assigned worker has
+  // notifyByEmail=true, send them the CANCELLED email (worker-safe fields only,
+  // no client PII). Owner-scoped in the handler. Signed-in company staff only.
+  // Named `removeVisit` (not `deleteVisit`) because Amplify auto-generates a
+  // `deleteVisit` mutation for the Visit model; a custom op of that name
+  // collides. This delete also sends the worker's CANCELLED email.
+  removeVisit: a
+    .mutation()
+    .arguments({
+      visitId: a.id().required(),
+    })
+    .returns(a.ref('DeleteVisitResult'))
+    .handler(a.handler.function(deleteVisit))
+    .authorization((allow) => [allow.authenticated()]),
 
   // Custom query: a signed-in worker reads ONLY their own visits, in a safe
   // shape with no client PII. The handler resolves the caller's sub to their

@@ -8,6 +8,7 @@ interface WorkerRow {
   name: string
   email?: string | null
   photoKey?: string | null
+  notifyByEmail?: boolean | null
 }
 
 export default function Workers() {
@@ -29,8 +30,52 @@ export default function Workers() {
       return
     }
     setWorkers(
-      data.map((w) => ({ id: w.id, name: w.name, email: w.email, photoKey: w.photoKey })),
+      data.map((w) => ({
+        id: w.id,
+        name: w.name,
+        email: w.email,
+        photoKey: w.photoKey,
+        notifyByEmail: w.notifyByEmail,
+      })),
     )
+  }
+
+  async function removeWorker(id: string) {
+    setError('')
+    setMessage('')
+    if (!window.confirm('Delete this worker? This removes their login and photo.')) return
+    try {
+      const { data, errors } = await client.mutations.removeWorker({ workerId: id })
+      if (errors) {
+        setError(errors.map((er) => er.message).join(', '))
+        return
+      }
+      if (data && data.ok === false) {
+        setError(data.message ?? 'Could not delete the worker.')
+        return
+      }
+      setMessage('Worker deleted.')
+      void load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    }
+  }
+
+  async function toggleNotify(id: string, next: boolean) {
+    setError('')
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const { errors } = await client.models.Worker.update({ id, notifyByEmail: next } as any)
+      if (errors) {
+        setError(errors.map((er) => er.message).join(', '))
+        return
+      }
+      setWorkers((prev) =>
+        prev.map((w) => (w.id === id ? { ...w, notifyByEmail: next } : w)),
+      )
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    }
   }
 
   useEffect(() => {
@@ -154,6 +199,8 @@ export default function Workers() {
             <th>Name</th>
             <th>Email</th>
             <th>Photo</th>
+            <th>Notify</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -162,6 +209,21 @@ export default function Workers() {
               <td>{w.name}</td>
               <td>{w.email ?? '—'}</td>
               <td>{w.photoKey ? 'on file' : '—'}</td>
+              <td>
+                <label className="notify-toggle">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(w.notifyByEmail)}
+                    onChange={(e) => void toggleNotify(w.id, e.target.checked)}
+                  />
+                  Email this worker on visit scheduled/cancelled
+                </label>
+              </td>
+              <td>
+                <button className="btn btn--danger" onClick={() => void removeWorker(w.id)}>
+                  Delete
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>

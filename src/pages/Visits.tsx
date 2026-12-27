@@ -96,6 +96,25 @@ export default function Visits() {
     }
   }
 
+  async function removeVisit(id: string) {
+    setError('')
+    if (!window.confirm('Delete this scheduled visit?')) return
+    try {
+      const { data, errors } = await client.mutations.removeVisit({ visitId: id })
+      if (errors) {
+        setError(errors.map((er) => er.message).join(', '))
+        return
+      }
+      if (data && data.ok === false) {
+        setError(data.message ?? 'Could not delete the visit.')
+        return
+      }
+      void load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    }
+  }
+
   const workerName = (id: string) => workers.find((w) => w.id === id)?.name ?? id
 
   return (
@@ -184,6 +203,7 @@ export default function Visits() {
             <th>Address</th>
             <th>Reason</th>
             <th>Status</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -196,6 +216,11 @@ export default function Visits() {
               <td>{v.visitReason}</td>
               <td>
                 <span className="badge">{v.status ?? 'scheduled'}</span>
+              </td>
+              <td>
+                <button className="btn btn--danger" onClick={() => void removeVisit(v.id)}>
+                  Delete
+                </button>
               </td>
             </tr>
           ))}
