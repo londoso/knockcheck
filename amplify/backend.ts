@@ -122,14 +122,23 @@ createWorkerLoginFn.addToRolePolicy(
 // post-confirmation trigger: a new self-signup is added to the `owner` group,
 // but only when they are in no group yet (so a worker, already in `worker` at
 // confirmation, is never also made an owner). Needs to list the user's groups
-// and add them to one, scoped to this user pool.
+// and add them to one.
+//
+// The grant is scoped by an ARN BUILT from account + region (not read from the
+// auth resource). Referencing userPool.userPoolArn here would make the function
+// stack depend on the auth stack, while auth already depends on the function
+// stack (it wires this lambda as its postConfirmation trigger) -- a circular
+// dependency CloudFormation rejects. The wildcard keeps the grant to this
+// account's Cognito user pools and only the two group actions.
 const postConfirmationFn = backend.postConfirmation.resources.lambda;
+const fnStack = Stack.of(postConfirmationFn);
+const userPoolArnWildcard = `arn:${fnStack.partition}:cognito-idp:${fnStack.region}:${fnStack.account}:userpool/*`;
 postConfirmationFn.addToRolePolicy(
   new PolicyStatement({
     actions: [
       'cognito-idp:AdminAddUserToGroup',
       'cognito-idp:AdminListGroupsForUser',
     ],
-    resources: [userPool.userPoolArn],
+    resources: [userPoolArnWildcard],
   }),
 );
