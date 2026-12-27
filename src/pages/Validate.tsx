@@ -1,6 +1,22 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { client } from '../client'
+import sampleWorkerPhoto from '../assets/sample-worker.jpg'
+
+/**
+ * Static example card shown ONLY for the token "demo" (the Home page QR).
+ * Hardcoded fake data so the landing demo always renders a "Valid" card
+ * without hitting the real validateVisit query. Every other token keeps the
+ * real path below.
+ */
+const DEMO_VIEW = {
+  workerName: 'Carlos Pérez',
+  companyName: 'Acme Plumbing',
+  scheduledTime: 'Today, 3:00 PM',
+  photoUrl: sampleWorkerPhoto,
+  maskedClientName: 'Ca**** P****',
+  maskedClientAddress: 'Cal** ** #*-**, ******',
+}
 
 interface VisitView {
   valid: boolean
@@ -28,7 +44,10 @@ export default function Validate() {
   const { token } = useParams<{ token: string }>()
   const [state, setState] = useState<State>({ kind: 'loading' })
 
+  const isDemo = token === 'demo'
+
   useEffect(() => {
+    if (isDemo) return
     let active = true
     async function run() {
       try {
@@ -50,7 +69,37 @@ export default function Validate() {
     return () => {
       active = false
     }
-  }, [token])
+  }, [token, isDemo])
+
+  if (isDemo) {
+    return (
+      <main className="validate">
+        <p className="validate__example">Example only — not a real QR</p>
+        <h1>Visit confirmed</h1>
+        <img
+          className="validate__photo"
+          src={DEMO_VIEW.photoUrl}
+          alt={`Photo of ${DEMO_VIEW.workerName}`}
+        />
+        <dl className="validate__fields">
+          <dt>Worker</dt>
+          <dd>{DEMO_VIEW.workerName}</dd>
+          <dt>Company</dt>
+          <dd>{DEMO_VIEW.companyName}</dd>
+          <dt>Scheduled time</dt>
+          <dd>{DEMO_VIEW.scheduledTime}</dd>
+          <dt>Client</dt>
+          <dd>{DEMO_VIEW.maskedClientName}</dd>
+          <dt>Address</dt>
+          <dd>{DEMO_VIEW.maskedClientAddress}</dd>
+        </dl>
+        <p className="validate__warn">
+          If you do not recognize this person or the service, do not let them in
+          and contact your local authorities.
+        </p>
+      </main>
+    )
+  }
 
   if (state.kind === 'loading') {
     return (

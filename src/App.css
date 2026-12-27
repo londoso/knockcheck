@@ -795,6 +795,20 @@ td {
   margin: 0;
 }
 
+.validate__example {
+  display: inline-block;
+  margin: 0 auto 0.75rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid #8ab4f8;
+  border-radius: 999px;
+  background: rgba(138, 180, 248, 0.12);
+  color: #8ab4f8;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .validate__warn {
   margin-block-start: 1.5rem;
   padding: 0.75rem;
