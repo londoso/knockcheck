@@ -9,6 +9,7 @@ import { scheduleVisit } from './functions/schedule-visit/resource';
 import { reissueVisitToken } from './functions/reissue-visit-token/resource';
 import { createWorkerLogin } from './functions/create-worker-login/resource';
 import { myVisits } from './functions/my-visits/resource';
+import { postConfirmation } from './functions/post-confirmation/resource';
 
 /**
  * KnockCheck backend wiring.
@@ -27,6 +28,7 @@ const backend = defineBackend({
   reissueVisitToken,
   createWorkerLogin,
   myVisits,
+  postConfirmation,
 });
 
 const tables = backend.data.resources.tables;
@@ -112,6 +114,21 @@ createWorkerLoginFn.addToRolePolicy(
       'cognito-idp:AdminCreateUser',
       'cognito-idp:AdminAddUserToGroup',
       'cognito-idp:AdminGetUser',
+    ],
+    resources: [userPool.userPoolArn],
+  }),
+);
+
+// post-confirmation trigger: a new self-signup is added to the `owner` group,
+// but only when they are in no group yet (so a worker, already in `worker` at
+// confirmation, is never also made an owner). Needs to list the user's groups
+// and add them to one, scoped to this user pool.
+const postConfirmationFn = backend.postConfirmation.resources.lambda;
+postConfirmationFn.addToRolePolicy(
+  new PolicyStatement({
+    actions: [
+      'cognito-idp:AdminAddUserToGroup',
+      'cognito-idp:AdminListGroupsForUser',
     ],
     resources: [userPool.userPoolArn],
   }),

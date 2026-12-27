@@ -1,4 +1,5 @@
 import { defineAuth } from '@aws-amplify/backend';
+import { postConfirmation } from '../functions/post-confirmation/resource';
 
 /**
  * Define and configure the KnockCheck auth resource.
@@ -19,4 +20,7 @@ export const auth = defineAuth({
     email: true,
   },
   groups: ['owner', 'admin', 'worker'],
+  triggers: {
+    postConfirmation,
+  },
 });
