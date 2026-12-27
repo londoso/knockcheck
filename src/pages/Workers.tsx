@@ -13,7 +13,7 @@ interface WorkerRow {
 }
 
 export default function Workers() {
-  const { accountId, accounts, createAccount, loading: accountLoading } = useAccount()
+  const { accountId, accounts, loading: accountLoading } = useAccount()
   const [workers, setWorkers] = useState<WorkerRow[]>([])
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -163,8 +163,7 @@ export default function Workers() {
 
       {!accountLoading && accounts.length === 0 && (
         <div className="card">
-          <h2>Create your company account</h2>
-          <CreateAccount onCreate={createAccount} />
+          <p>Create your company account in Settings first.</p>
         </div>
       )}
 
@@ -249,23 +248,5 @@ export default function Workers() {
         </tbody>
       </table>
     </div>
-  )
-}
-
-function CreateAccount({ onCreate }: { onCreate: (name: string) => Promise<void> }) {
-  const [companyName, setCompanyName] = useState('')
-  return (
-    <form
-      onSubmit={async (e) => {
-        e.preventDefault()
-        await onCreate(companyName.trim())
-      }}
-    >
-      <label>
-        Company name
-        <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} required />
-      </label>
-      <button className="btn btn--primary">Create account</button>
-    </form>
   )
 }

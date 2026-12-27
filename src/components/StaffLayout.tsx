@@ -182,7 +182,7 @@ function StaffArea({
   signOut?: () => void
   loginId?: string
 }) {
-  const { logoKey } = useAccount()
+  const { companyName, logoKey } = useAccount()
   const logoUrl = useLogoUrl(logoKey)
 
   return (
@@ -190,17 +190,21 @@ function StaffArea({
       <nav className="staff__nav">
         <Link to="/" className="staff__brand">
           {logoUrl && <img className="staff__logo" src={logoUrl} alt="Company logo" />}
-          KnockCheck
+          <span className="staff__wordmark">KnockCheck</span>
+          {companyName && <span className="staff__company">{companyName}</span>}
         </Link>
-        <NavLink to="/app/visits">Visits</NavLink>
-        <NavLink to="/app/workers">Workers</NavLink>
-        <NavLink to="/app/vouchers">Vouchers</NavLink>
-        <NavLink to="/app/settings">Settings</NavLink>
-        <span className="staff__spacer" />
-        <span className="staff__who">{loginId}</span>
-        <button className="btn btn--ghost" onClick={signOut}>
-          Sign out
-        </button>
+        <div className="staff__links">
+          <NavLink to="/app/visits">Visits</NavLink>
+          <NavLink to="/app/workers">Workers</NavLink>
+          <NavLink to="/app/vouchers">Vouchers</NavLink>
+          <NavLink to="/app/settings">Settings</NavLink>
+        </div>
+        <div className="staff__user">
+          <span className="staff__who">{loginId}</span>
+          <button className="btn btn--ghost" onClick={signOut}>
+            Sign out
+          </button>
+        </div>
       </nav>
       <main className="staff__main">
         <Outlet />

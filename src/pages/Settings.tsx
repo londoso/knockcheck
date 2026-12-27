@@ -11,7 +11,8 @@ import { useLogoUrl } from '../hooks/useLogoUrl'
  * surface.
  */
 export default function Settings() {
-  const { accountId, accounts, companyName, logoKey, updateAccount, loading } = useAccount()
+  const { accountId, accounts, companyName, logoKey, createAccount, updateAccount, loading } =
+    useAccount()
   const [name, setName] = useState('')
   const [logo, setLogo] = useState<File | null>(null)
   const [error, setError] = useState('')
@@ -29,7 +30,7 @@ export default function Settings() {
     setError('')
     setMessage('')
     if (!accountId) {
-      setError('Create a company account on the Workers page first.')
+      setError('Create your company account first.')
       return
     }
     const trimmed = name.trim()
@@ -66,7 +67,10 @@ export default function Settings() {
       {message && <p className="ok">{message}</p>}
 
       {!loading && accounts.length === 0 && (
-        <p>Create a company account on the Workers page first.</p>
+        <div className="card">
+          <h2>Create your company account</h2>
+          <CreateAccount onCreate={createAccount} />
+        </div>
       )}
 
       {accountId && (
@@ -97,5 +101,23 @@ export default function Settings() {
         </div>
       )}
     </div>
+  )
+}
+
+function CreateAccount({ onCreate }: { onCreate: (name: string) => Promise<void> }) {
+  const [companyName, setCompanyName] = useState('')
+  return (
+    <form
+      onSubmit={async (e) => {
+        e.preventDefault()
+        await onCreate(companyName.trim())
+      }}
+    >
+      <label>
+        Company name
+        <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} required />
+      </label>
+      <button className="btn btn--primary">Create account</button>
+    </form>
   )
 }

@@ -384,21 +384,48 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.75rem 1rem;
-  padding: 0.85rem 1.25rem;
+  gap: 0.6rem 1.5rem;
+  padding: 0.85rem 1.5rem;
   border-block-end: 1px solid rgba(255, 255, 255, 0.1);
   background: #1d1f27;
 }
 
 .staff__brand {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.5rem;
   font-weight: 700;
   font-size: 1.1rem;
   text-decoration: none;
   color: #f3f4f6;
   letter-spacing: -0.01em;
+  margin-inline-end: auto;
+}
+
+.staff__wordmark {
+  line-height: 1;
+}
+
+.staff__company {
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: #9ca3af;
+  padding-inline-start: 0.6rem;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.18);
+  line-height: 1;
+}
+
+.staff__links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.staff__user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .staff__logo {
@@ -732,6 +759,39 @@ td {
   margin-block-start: 0.75rem;
   font-size: 0.8rem;
   opacity: 0.7;
+}
+
+/* Narrow screens: stack the staff nav groups so nothing overflows at 320px. */
+@media (max-width: 560px) {
+  .staff__nav {
+    gap: 0.6rem 0.9rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .staff__brand {
+    margin-inline-end: 0;
+    inline-size: 100%;
+  }
+
+  .staff__links {
+    inline-size: 100%;
+  }
+
+  .staff__links a {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .staff__user {
+    inline-size: 100%;
+    justify-content: space-between;
+  }
+
+  .staff__who {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 /* Print: show only the voucher grid, several cards per sheet. */
