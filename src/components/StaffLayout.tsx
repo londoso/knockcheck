@@ -1,5 +1,6 @@
 import { Authenticator, ThemeProvider, createTheme } from '@aws-amplify/ui-react'
-import { NavLink, Outlet, Link } from 'react-router-dom'
+import { NavLink, Outlet, Link, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
 import { useGroups } from '../hooks/useGroups'
 import { useAccount } from '../hooks/useAccount'
 import { useLogoUrl } from '../hooks/useLogoUrl'
@@ -184,6 +185,43 @@ function StaffArea({
 }) {
   const { companyName, logoKey } = useAccount()
   const logoUrl = useLogoUrl(logoKey)
+  const navigate = useNavigate()
+
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+
+  const initial = companyName ? companyName.charAt(0).toUpperCase() : '?'
+
+  // Close the avatar menu on an outside click or Escape. Only wired while the
+  // menu is open so there are no listeners the rest of the time.
+  useEffect(() => {
+    if (!menuOpen) return
+
+    function onPointerDown(e: MouseEvent) {
+      const target = e.target as Node
+      if (menuRef.current?.contains(target) || buttonRef.current?.contains(target)) return
+      setMenuOpen(false)
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setMenuOpen(false)
+        buttonRef.current?.focus()
+      }
+    }
+
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [menuOpen])
+
+  function goSettings() {
+    setMenuOpen(false)
+    navigate('/app/settings')
+  }
 
   return (
     <div className="staff">
@@ -197,13 +235,46 @@ function StaffArea({
           <NavLink to="/app/visits">Visits</NavLink>
           <NavLink to="/app/workers">Workers</NavLink>
           <NavLink to="/app/vouchers">Vouchers</NavLink>
-          <NavLink to="/app/settings">Settings</NavLink>
         </div>
         <div className="staff__user">
-          <span className="staff__who">{loginId}</span>
-          <button className="btn btn--ghost" onClick={signOut}>
-            Sign out
-          </button>
+          <div className="staff__menu" ref={menuRef}>
+            <button
+              type="button"
+              className="staff__avatar"
+              ref={buttonRef}
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              aria-label="Account menu"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <span className="staff__avatar-initial">{initial}</span>
+              <span className="staff__avatar-caret" aria-hidden="true">▾</span>
+            </button>
+            {menuOpen && (
+              <div className="staff__dropdown" role="menu">
+                <div className="staff__dropdown-head">
+                  <span className="staff__dropdown-company">{companyName ?? 'KnockCheck'}</span>
+                  {loginId && <span className="staff__dropdown-email">{loginId}</span>}
+                </div>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="staff__dropdown-item"
+                  onClick={goSettings}
+                >
+                  Settings
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="staff__dropdown-item staff__dropdown-item--danger"
+                  onClick={signOut}
+                >
+                  Sign out
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </nav>
       <main className="staff__main">
