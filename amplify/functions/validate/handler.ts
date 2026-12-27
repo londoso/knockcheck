@@ -76,41 +76,22 @@ function maskName(value?: string | null): string | null {
 }
 
 /**
- * Mask the client address. Within EACH space-separated word:
- *  - the FIRST letter stays visible; every later letter becomes '*';
+ * Mask the client address by hiding ONLY the numbers:
+ *  - every letter stays visible, so all words read in full;
  *  - EVERY digit becomes '*', wherever it sits (so no number is readable);
  *  - spaces and punctuation ('#', '-', ',', etc.) are kept so the shape stays.
- * The "first letter visible" rule applies to letters only: a digit is always
- * masked even when it is the first character of a word.
- * E.g. "Diagonal 71 #128-206 apto 222" -> "D******* ** #***-*** a*** ***".
+ * E.g. "Diagonal 71 #128-206 apto 222" -> "Diagonal ** #***-*** apto ***".
+ * E.g. "Calle 45 #12-30, Apto 501, Medellín" -> "Calle ** #***-**, Apto ***, Medellín".
  * Returns null for an empty/nullish input.
  */
 function maskAddress(value?: string | null): string | null {
   if (!value) return null;
   const trimmed = value.trim();
   if (!trimmed) return null;
-  let sawLetter = false; // Resets at each space: first letter per word stays visible.
   let out = '';
   for (const ch of trimmed) {
-    if (ch === ' ') {
-      out += ch;
-      sawLetter = false;
-      continue;
-    }
-    if (/\p{N}/u.test(ch)) {
-      out += '*'; // Every digit is masked, anywhere.
-      continue;
-    }
-    if (/\p{L}/u.test(ch)) {
-      if (!sawLetter) {
-        out += ch; // First letter of the word stays visible.
-        sawLetter = true;
-      } else {
-        out += '*';
-      }
-      continue;
-    }
-    out += ch; // Punctuation kept as-is.
+    // Mask every digit; keep letters, spaces and punctuation as-is.
+    out += /\p{N}/u.test(ch) ? '*' : ch;
   }
   return out;
 }
