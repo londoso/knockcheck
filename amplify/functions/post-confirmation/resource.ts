@@ -19,4 +19,11 @@ export const postConfirmation = defineFunction({
   entry: './handler.ts',
   runtime: 22,
   timeoutSeconds: 15,
+  // Place this trigger lambda in the auth stack, not the shared `function`
+  // stack. Auth wires it as its postConfirmation trigger (auth -> function),
+  // while the `function` stack already depends on auth (createWorkerLogin reads
+  // the user pool), so keeping the trigger in `function` closes a circular
+  // dependency between the two nested stacks. Grouping it with auth removes the
+  // auth -> function edge.
+  resourceGroupName: 'auth',
 });
