@@ -50,6 +50,10 @@ const schema = a.schema({
       workerId: a.id().required(),
       // Epoch SECONDS (a.timestamp()).
       scheduledTime: a.timestamp().required(),
+      // Private client details, staff-only. NEVER returned by validateVisit.
+      clientName: a.string().required(),
+      clientAddress: a.string().required(),
+      visitReason: a.string().required(),
       status: a.enum(['scheduled', 'cancelled']),
       // sha256(token) only; the raw token is returned once by scheduleVisit.
       tokenHash: a.string().required(),
@@ -88,6 +92,9 @@ const schema = a.schema({
       accountId: a.id().required(),
       workerId: a.id().required(),
       scheduledTime: a.timestamp().required(),
+      clientName: a.string().required(),
+      clientAddress: a.string().required(),
+      visitReason: a.string().required(),
     })
     .returns(a.ref('ScheduleVisitResult'))
     .handler(a.handler.function(scheduleVisit))

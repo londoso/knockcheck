@@ -29,12 +29,23 @@ interface ScheduleResult {
 }
 
 export const handler = async (event: {
-  arguments?: { accountId?: string; workerId?: string; scheduledTime?: number };
+  arguments?: {
+    accountId?: string;
+    workerId?: string;
+    scheduledTime?: number;
+    clientName?: string;
+    clientAddress?: string;
+    visitReason?: string;
+  };
   identity?: { username?: string; sub?: string; claims?: Record<string, unknown> };
 }): Promise<ScheduleResult> => {
-  const { accountId, workerId, scheduledTime } = event.arguments ?? {};
+  const { accountId, workerId, scheduledTime, clientName, clientAddress, visitReason } =
+    event.arguments ?? {};
   if (!accountId || !workerId || !scheduledTime) {
     throw new Error('accountId, workerId and scheduledTime are required');
+  }
+  if (!clientName || !clientAddress || !visitReason) {
+    throw new Error('clientName, clientAddress and visitReason are required');
   }
 
   // The signed-in caller owns the row, so owner-based auth scopes reads to them.
@@ -55,6 +66,10 @@ export const handler = async (event: {
         accountId,
         workerId,
         scheduledTime: Number(scheduledTime),
+        // Private client details, staff-only. Never read by the public validate path.
+        clientName,
+        clientAddress,
+        visitReason,
         status: 'scheduled',
         tokenHash: sha256Hex(token), // store ONLY the hash; never the raw token
         createdAt: nowIso,

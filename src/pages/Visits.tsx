@@ -14,6 +14,9 @@ interface VisitRow {
   workerId: string
   scheduledTime: number
   status: string | null
+  clientName: string
+  clientAddress: string
+  visitReason: string
 }
 
 export default function Visits() {
@@ -22,6 +25,9 @@ export default function Visits() {
   const [visits, setVisits] = useState<VisitRow[]>([])
   const [workerId, setWorkerId] = useState('')
   const [when, setWhen] = useState('')
+  const [clientName, setClientName] = useState('')
+  const [clientAddress, setClientAddress] = useState('')
+  const [visitReason, setVisitReason] = useState('')
   const [error, setError] = useState('')
 
   // The raw token is returned exactly once by scheduleVisit; keep it only long
@@ -42,6 +48,9 @@ export default function Visits() {
         workerId: x.workerId,
         scheduledTime: x.scheduledTime,
         status: x.status,
+        clientName: x.clientName,
+        clientAddress: x.clientAddress,
+        visitReason: x.visitReason,
       })),
     )
   }
@@ -67,6 +76,9 @@ export default function Visits() {
         accountId,
         workerId,
         scheduledTime,
+        clientName,
+        clientAddress,
+        visitReason,
       })
       if (errors || !data?.token) {
         setError(errors?.map((er) => er.message).join(', ') ?? 'Could not schedule the visit.')
@@ -75,6 +87,9 @@ export default function Visits() {
       const link = validateUrl(data.token)
       setLastLink(link)
       setQrDataUrl(await QRCode.toDataURL(link, { width: 320, margin: 1 }))
+      setClientName('')
+      setClientAddress('')
+      setVisitReason('')
       void load()
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -129,6 +144,33 @@ export default function Visits() {
               required
             />
           </label>
+          <label>
+            Client full name
+            <input
+              type="text"
+              value={clientName}
+              onChange={(e) => setClientName(e.target.value)}
+              required
+            />
+          </label>
+          <label>
+            Client full address
+            <textarea
+              value={clientAddress}
+              onChange={(e) => setClientAddress(e.target.value)}
+              rows={2}
+              required
+            />
+          </label>
+          <label>
+            Reason for visit
+            <input
+              type="text"
+              value={visitReason}
+              onChange={(e) => setVisitReason(e.target.value)}
+              required
+            />
+          </label>
           <button className="btn btn--primary">Schedule</button>
         </form>
       </div>
@@ -138,6 +180,9 @@ export default function Visits() {
           <tr>
             <th>Date and time</th>
             <th>Worker</th>
+            <th>Client</th>
+            <th>Address</th>
+            <th>Reason</th>
             <th>Status</th>
           </tr>
         </thead>
@@ -146,6 +191,9 @@ export default function Visits() {
             <tr key={v.id}>
               <td>{new Date(v.scheduledTime * 1000).toLocaleString()}</td>
               <td>{workerName(v.workerId)}</td>
+              <td>{v.clientName}</td>
+              <td>{v.clientAddress}</td>
+              <td>{v.visitReason}</td>
               <td>
                 <span className="badge">{v.status ?? 'scheduled'}</span>
               </td>
