@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { getCurrentUser } from 'aws-amplify/auth'
+import { Hub } from 'aws-amplify/utils'
 import QRCode from 'qrcode'
 // Real stock headshot for the example result card. Source: Pexels photo 2379004
 // (https://www.pexels.com/photo/2379004/). Pexels License: free to use, no
@@ -32,6 +34,41 @@ const STEPS = [
 
 export default function Home() {
   const [qrDataUrl, setQrDataUrl] = useState('')
+  // Adaptive top-right button: a signed-in company user gets "Go to app",
+  // everyone else gets the unchanged "Company sign in". `null` means we have
+  // not resolved the session yet, so we keep the default label (no flicker).
+  const [signedIn, setSignedIn] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    let active = true
+
+    function resolve() {
+      getCurrentUser()
+        .then(() => {
+          if (active) setSignedIn(true)
+        })
+        .catch(() => {
+          if (active) setSignedIn(false)
+        })
+    }
+
+    resolve()
+    // React to sign-in / sign-out that happens in another tab or after the
+    // user returns from /app, so the button label stays correct.
+    const unsubscribe = Hub.listen('auth', ({ payload }) => {
+      if (payload.event === 'signedIn' || payload.event === 'signedOut') {
+        resolve()
+      }
+    })
+
+    return () => {
+      active = false
+      unsubscribe()
+    }
+  }, [])
+
+  // Treat the unresolved state as signed-out so the stable default renders.
+  const goToApp = signedIn === true
 
   useEffect(() => {
     let active = true
@@ -52,7 +89,7 @@ export default function Home() {
       <header className="landing__header">
         <span className="landing__wordmark">KnockCheck</span>
         <Link to="/app" className="btn btn--primary">
-          Company sign in
+          {goToApp ? 'Go to app →' : 'Company sign in'}
         </Link>
       </header>
 
