@@ -1083,14 +1083,14 @@ td {
   .vouchers {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.4in;
+    gap: 0.3in;
     margin-block-start: 0;
     justify-items: center;
   }
 
   /* Force exactly 3 vouchers per sheet: after every 3rd card the next one
      starts a fresh page. Deterministic regardless of card height. */
-  .voucher:nth-child(3n) {
+  .voucher:nth-child(3n):not(:last-child) {
     break-after: page;
     page-break-after: always;
   }
@@ -1100,13 +1100,48 @@ td {
      cards plus gaps fit a Letter sheet (3 x 2.7in + 2 x 0.4in < 9in usable). */
   .voucher {
     --voucher-inline: 7in;
-    --voucher-block: 2.7in;
+    /* Taller card so a long client address prints in full. Three 2.9in cards
+       plus two 0.3in gaps = 9.3in, comfortably inside the ~10in usable height
+       of a Letter sheet (11in - 2 x 0.5in margin), leaving slack so
+       break-inside:avoid never spills a full group onto an extra page and
+       .voucher:nth-child(3n) keeps exactly 3 vouchers per sheet. */
+    --voucher-block: 2.9in;
     position: relative;
     border: 1px dashed #000;
     border-radius: 0;
     break-inside: avoid;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+
+  /* Print: let the text column grow and wrap instead of clamping with an
+     ellipsis. The base .voucher__* rules set white-space:nowrap +
+     text-overflow:ellipsis for the screen's fixed card; in print the owner
+     must read the full client name, address, reason, time, worker and
+     company, so override them to wrap onto several lines inside the card. */
+  .voucher__body {
+    overflow: visible;
+  }
+
+  .voucher__company,
+  .voucher__worker,
+  .voucher__when,
+  .voucher__client-name,
+  .voucher__client-address,
+  .voucher__reason,
+  .voucher__note {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Slightly smaller client block in print so even a very long wrapped address
+     + reason stays inside the fixed 2.9in card height without being clipped by
+     the card's overflow:hidden. Keeps every line readable. */
+  .voucher__client {
+    font-size: 0.76rem;
+    line-height: 1.25;
   }
 
   /* A larger QR on the wider print card; it still never shrinks. */
