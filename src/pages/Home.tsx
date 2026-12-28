@@ -94,29 +94,19 @@ export default function Home() {
       </header>
 
       <h1 className="landing__title">KnockCheck</h1>
+      <p className="landing__headline">Look before you open.</p>
       <p className="landing__tagline">
         Know who is knocking before you open the door.
       </p>
-      <div className="landing__story">
-        <div className="landing__story-problem">
-          <span className="landing__story-face" aria-hidden="true">
-            😟
-          </span>
-          <span className="landing__story-head">Who's at my door?</span>
-          <span className="landing__story-sub">
-            A stranger knocks. You have no idea who.
-          </span>
-        </div>
-        <span className="landing__story-arrow" aria-hidden="true">
-          →
-        </span>
-        <div className="landing__story-solution">
-          <span className="landing__story-face" aria-hidden="true">
-            ✓
-          </span>
-          <span className="landing__story-head">Name · Company · Time · Photo</span>
-          <span className="landing__story-status">✓ Valid</span>
-        </div>
+      <div className="peephole">
+        <img
+          className="peephole__avatar"
+          src={sampleWorkerPhoto}
+          alt="Sample worker photo"
+        />
+        <div className="peephole__name">Carlos Pérez</div>
+        <div className="peephole__meta">Acme Plumbing · 3:00 PM</div>
+        <span className="peephole__badge">✓ Valid</span>
       </div>
       <p className="landing__note">
         The QR expires in 24 hours. Built on AWS Amplify.
@@ -173,10 +163,6 @@ export default function Home() {
           <div className="result-card__row">
             <span className="result-card__label">Time</span>
             <span>Today, 3:00 PM</span>
-          </div>
-          <div className="result-card__row">
-            <span className="result-card__label">Status</span>
-            <span className="result-card__valid">✓ Valid</span>
           </div>
         </div>
       </section>
