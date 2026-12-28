@@ -963,6 +963,36 @@ td {
   white-space: nowrap;
 }
 
+/* Screen only: the card is wider and grows with its content so the owner can
+   read the client name, address, time and reason in full. Long text wraps
+   onto several lines instead of being clamped with an ellipsis. Print is left
+   exactly as it is (fixed 7in x 2.7in card, 3 per sheet) by the @media print
+   block below, which keeps the fixed block-size and the clamped fields. */
+@media screen {
+  .voucher {
+    --voucher-inline: min(560px, 100%);
+    block-size: auto;
+    min-block-size: var(--voucher-block);
+    align-items: flex-start;
+  }
+
+  .voucher__body {
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .voucher__worker,
+  .voucher__when,
+  .voucher__client-name,
+  .voucher__client-address,
+  .voucher__reason {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* Narrow screens: stack the staff nav groups so nothing overflows at 320px. */
 @media (max-width: 560px) {
   .staff__nav {
