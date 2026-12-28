@@ -138,3 +138,38 @@ cp -R skills/core-skills/aws-amplify/SKILL.md \
 
 Either way the result is `.kiro/skills/aws-amplify/SKILL.md` plus its
 `references/` library, which is exactly what Kiro loads as a workspace skill.
+
+## AWS Security Agent plugin (`aws-agents-for-devsecops`)
+
+Source: `aws/agent-toolkit-for-aws`, dir `plugins/aws-agents-for-devsecops`
+(v2.1.0, commit `bb7730c`). Kiro's official route is Powers panel >
+Add power from GitHub
+(`https://github.com/aws/agent-toolkit-for-aws/tree/main/plugins/aws-agents-for-devsecops`).
+Here it was installed by files instead. Log: `docs/logs/security-agent-install.log`.
+
+Installed:
+
+- 13 skills, copied unchanged into `.kiro/skills/` (setup, setup-ops-agent,
+  setup-security-agent, scanning/diff-scanning/pentesting/threat-modeling/
+  remediating-with-aws-security-agent, investigating-incidents/chatting-with/
+  coordinating-multi-space-ops-agent, running-release-tests,
+  analyzing-release-readiness).
+- `.kiro/CHANGELOG.md` (the skills link to it).
+- No steering files: the plugin ships none. Its slash commands are not copied
+  (Kiro has no plugin commands); the skills cover the same flows.
+
+Owner steps (not done by the agent):
+
+1. MCP config. Writes under `.kiro/settings/` are denied to the agent. Run:
+
+   ```bash
+   mkdir -p .kiro/settings && cp docs/security-agent-mcp.json .kiro/settings/mcp.json
+   ```
+
+   If `.kiro/settings/mcp.json` already exists, merge the `aws-ops-agent`
+   entry by hand. The file holds no secret: the token comes from the
+   `OPS_AGENT_TOKEN` environment variable.
+2. Setup (`setup`, `setup-security-agent`). It creates AWS resources (agent
+   space, IAM role, S3 bucket), so it needs the owner's explicit "go" and the
+   `Project=knockcheck` tag. Scans and pen tests also act on AWS. Do not run
+   any of this without "go".

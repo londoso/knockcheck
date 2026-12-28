@@ -1,0 +1,24 @@
+verdict: pass
+note: skills + CHANGELOG installed in .kiro; MCP config NOT installed (writes to .kiro/settings are denied); owner step: cp docs/security-agent-mcp.json .kiro/settings/mcp.json
+source: https://github.com/aws/agent-toolkit-for-aws plugins/aws-agents-for-devsecops @ bb7730cef8b40e62e23a09333a738825964460ec (shallow clone in temp dir)
+no AWS commands were run
+--- skills copied (diff -rq vs source: no differences)
+analyzing-release-readiness
+aws-amplify
+chatting-with-aws-ops-agent
+coordinating-multi-space-ops-agent
+diff-scanning-with-aws-security-agent
+investigating-incidents-with-aws-ops-agent
+pentesting-with-aws-security-agent
+remediating-with-aws-security-agent
+reset-system
+running-release-tests
+scanning-with-aws-security-agent
+setup
+setup-ops-agent
+setup-security-agent
+threat-modeling-with-aws-security-agent
+--- files
+       1
+--- checks: SKILL.md count
+      15
