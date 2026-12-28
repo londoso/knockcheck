@@ -832,10 +832,11 @@ td {
   font-size: 0.9rem;
 }
 
-/* Vouchers: a printable grid of QR cards, many per page for the "all" view. */
+/* Vouchers: a printable grid of QR cards, one card per line on screen. */
 .vouchers {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 1rem;
   margin-block-start: 1rem;
 }
@@ -1009,24 +1010,36 @@ td {
     margin: 0.5in;
   }
 
-  /* Print only the voucher cards. Hide every layout chrome element: the nav,
-     the brand wordmark/logo, any explicit no-print region, and the page header
-     above the cards. This also removes the stray brand/favicon-style icon that
-     used to print outside the cards. The company logo INSIDE each voucher
-     (.voucher__logo) is unaffected. */
+  /* Print ONLY the voucher cards. Hide everything on the page by visibility,
+     then turn visibility back on for the .vouchers subtree alone. Unlike the
+     old `.staff img/svg` rules, this also kills any stray icon/logo that lives
+     OUTSIDE .staff (e.g. a favicon-style brand mark), because the hide covers
+     the whole body, not just the app layout. Visibility (not display:none)
+     keeps the .voucher crop-mark pseudo-elements, which inherit visible from
+     their now-visible host card. */
+  body * {
+    visibility: hidden;
+  }
+
+  .vouchers,
+  .vouchers * {
+    visibility: visible;
+  }
+
+  /* Pin the voucher list to the top-left of the printable area so it is not
+     pushed down by the (now invisible) chrome that still occupies layout. */
+  .vouchers {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 100%;
+  }
+
+  /* Keep the explicit no-print region and app chrome out of layout entirely. */
   .no-print,
   .staff__nav,
   .staff__brand,
   .staff__logo {
-    display: none !important;
-  }
-
-  /* Belt-and-braces: nothing in the app layout prints except the voucher
-     cards. Hide every image/svg that is NOT the in-voucher company logo or
-     the voucher QR, so a stray brand/favicon-style icon never lands on a
-     sheet outside the cards. */
-  .staff img:not(.voucher__logo):not(.voucher__qr),
-  .staff svg {
     display: none !important;
   }
 
