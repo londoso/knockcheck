@@ -147,29 +147,18 @@ Add power from GitHub
 (`https://github.com/aws/agent-toolkit-for-aws/tree/main/plugins/aws-agents-for-devsecops`).
 Here it was installed by files instead. Log: `docs/logs/security-agent-install.log`.
 
-Installed:
+Installed (trimmed to code scanning only):
 
-- 13 skills, copied unchanged into `.kiro/skills/` (setup, setup-ops-agent,
-  setup-security-agent, scanning/diff-scanning/pentesting/threat-modeling/
-  remediating-with-aws-security-agent, investigating-incidents/chatting-with/
-  coordinating-multi-space-ops-agent, running-release-tests,
-  analyzing-release-readiness).
-- `.kiro/CHANGELOG.md` (the skills link to it).
-- No steering files: the plugin ships none. Its slash commands are not copied
-  (Kiro has no plugin commands); the skills cover the same flows.
+- 4 skills in `.kiro/skills/`: `setup-security-agent`,
+  `scanning-with-aws-security-agent`, `diff-scanning-with-aws-security-agent`,
+  `remediating-with-aws-security-agent`.
+- The Ops Agent skills, the other Security Agent skills, `.kiro/CHANGELOG.md`
+  and the MCP config were removed. KnockCheck only needs code scanning.
+- No steering files: the plugin ships none.
 
-Owner steps (not done by the agent):
+Owner step (not done by the agent):
 
-1. MCP config. Writes under `.kiro/settings/` are denied to the agent. Run:
-
-   ```bash
-   mkdir -p .kiro/settings && cp docs/security-agent-mcp.json .kiro/settings/mcp.json
-   ```
-
-   If `.kiro/settings/mcp.json` already exists, merge the `aws-ops-agent`
-   entry by hand. The file holds no secret: the token comes from the
-   `OPS_AGENT_TOKEN` environment variable.
-2. Setup (`setup`, `setup-security-agent`). It creates AWS resources (agent
-   space, IAM role, S3 bucket), so it needs the owner's explicit "go" and the
-   `Project=knockcheck` tag. Scans and pen tests also act on AWS. Do not run
-   any of this without "go".
+- `setup-security-agent` creates an agent space, an IAM role and an S3 bucket
+  in AWS. It needs the owner's explicit "go" first, and the
+  `Project=knockcheck` tag. Scans also act on AWS. Do not run any of this
+  without "go".
