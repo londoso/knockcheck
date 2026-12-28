@@ -1,12 +1,21 @@
 # KnockCheck
 
-Know who is knocking before you open the door.
+Who's at my door? Know before you open it.
 
-KnockCheck is a per-visit QR identity check for home-service visitors. A company
-schedules a visit for one of its workers; the visit mints a one-time QR code
-that stays valid for 24 hours. At the door, the worker shows the QR and the
-resident scans it to confirm who is knocking: worker name, company, scheduled
-time, and photo. The resident needs no app and no sign-in.
+Someone knocks and says "I'm from your internet company." You are home, and you
+have no way to tell if that is true. KnockCheck answers that everyday question in
+seconds. The worker shows a voucher with a QR code; you scan it with your phone
+and see the worker's name, the company, the scheduled time, and the worker's
+photo, stamped **Valid** or **Not valid**. Now you can open the door calmly, or
+decide not to. You install nothing and sign in to nothing.
+
+The home-service company (plumbing, internet, maintenance, delivery) is how the
+peace of mind reaches you: it schedules the visit and hands its worker the
+voucher. But the app is for you, the resident, and it is free.
+
+**Category: Daily Life Enhancement (`#daily-life-enhancement`).** KnockCheck
+takes a small, stressful daily moment, a stranger at the door, and makes it
+simple and safe to handle.
 
 Built for the AWS "Amplify your Ideas" competition as an **AWS Amplify Gen 2**
 app, deployed on AWS Amplify Hosting within the free tier.
@@ -15,11 +24,13 @@ app, deployed on AWS Amplify Hosting within the free tier.
 
 ## Why it matters
 
-Impersonation at the doorstep is a real risk for home-service calls. The
-resident usually has no way to confirm that the person knocking is the worker
-the company actually sent. KnockCheck closes that gap with a per-visit code that
-expires, shown at the door and verified on a public page that reveals only what
-the resident needs to decide whether to open.
+A knock at the door is a small decision you make under pressure: open, or not.
+For someone home alone, an older resident, a parent with young children, the
+stranger saying "I'm from the company" is hard to trust and awkward to turn away.
+Impersonation at the doorstep is a real risk, so the hesitation is rational.
+KnockCheck removes the guesswork with a per-visit code that expires, shown at the
+door and verified on a public page that reveals only what you need to decide
+whether to open.
 
 ## Architecture
 
