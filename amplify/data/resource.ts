@@ -154,6 +154,9 @@ const schema = a.schema({
   MyVisitsResult: a.customType({
     workerName: a.string(),
     companyName: a.string(),
+    // Company logo S3 key (same for all the worker's visits), so the worker's
+    // voucher header can show the company logo like the owner's.
+    logoKey: a.string(),
     visits: a.ref('MyVisitItem').array(),
   }),
 

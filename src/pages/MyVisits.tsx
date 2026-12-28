@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import QRCode from 'qrcode'
 import { client } from '../client'
+import { useLogoUrl } from '../hooks/useLogoUrl'
 import { validateUrl } from '../config'
 
 interface MyVisitRow {
@@ -55,6 +56,8 @@ export default function MyVisits() {
   const [rows, setRows] = useState<MyVisitRow[]>([])
   const [workerName, setWorkerName] = useState('')
   const [companyName, setCompanyName] = useState('')
+  const [logoKey, setLogoKey] = useState<string | null>(null)
+  const logoUrl = useLogoUrl(logoKey)
   const [date, setDate] = useState(() => toDateInputValue(new Date()))
   const [vouchers, setVouchers] = useState<Voucher[]>([])
   const [error, setError] = useState('')
@@ -72,6 +75,7 @@ export default function MyVisits() {
       }
       setWorkerName(data?.workerName ?? '')
       setCompanyName(data?.companyName ?? '')
+      setLogoKey(data?.logoKey ?? null)
       const list = (data?.visits ?? []).filter((v): v is NonNullable<typeof v> => v != null)
       setRows(
         list.map((v) => ({
@@ -207,6 +211,9 @@ export default function MyVisits() {
               <img className="voucher__qr" src={vc.qrDataUrl} alt="Visit validation QR code" />
               <div className="voucher__body">
                 <div className="voucher__brand">
+                  {logoUrl && (
+                    <img className="voucher__logo" src={logoUrl} alt="Company logo" />
+                  )}
                   <div className="voucher__company">{vc.companyName || 'KnockCheck'}</div>
                 </div>
                 <div className="voucher__worker">{vc.workerName}</div>

@@ -52,10 +52,13 @@ interface MyVisitItem {
 interface MyVisitsResult {
   workerName: string | null;
   companyName: string | null;
+  // Company logo S3 key, same for all of this worker's visits. The frontend
+  // presigns it (useLogoUrl) to show the logo on the voucher, like the owner.
+  logoKey: string | null;
   visits: MyVisitItem[];
 }
 
-const EMPTY: MyVisitsResult = { workerName: null, companyName: null, visits: [] };
+const EMPTY: MyVisitsResult = { workerName: null, companyName: null, logoKey: null, visits: [] };
 
 export const handler = async (event: {
   identity?: { sub?: string };
@@ -76,13 +79,16 @@ export const handler = async (event: {
   const worker = byLogin.Items?.[0] as WorkerRow | undefined;
   if (!worker?.id) return EMPTY;
 
-  // 2. Company name for the voucher header.
+  // 2. Company name and logo key for the voucher header.
   let companyName = '';
+  let logoKey: string | null = null;
   if (worker.accountId) {
     const accountRes = await ddb.send(
       new GetCommand({ TableName: env.ACCOUNT_TABLE_NAME, Key: { id: worker.accountId } }),
     );
-    companyName = (accountRes.Item as { companyName?: string } | undefined)?.companyName ?? '';
+    const account = accountRes.Item as { companyName?: string; logoKey?: string } | undefined;
+    companyName = account?.companyName ?? '';
+    logoKey = account?.logoKey ?? null;
   }
 
   // 3. This worker's visits only (scan + filter by workerId).
@@ -117,5 +123,5 @@ export const handler = async (event: {
   } while (lastKey);
 
   visits.sort((a, b) => a.scheduledTime - b.scheduledTime);
-  return { workerName, companyName, visits };
+  return { workerName, companyName, logoKey, visits };
 };
