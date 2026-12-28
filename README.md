@@ -90,6 +90,14 @@ There is **no AWS WAF, no NAT gateway, and no always-on compute**, so there is n
 fixed monthly floor. Note that an AWS account still requires a payment method on
 file, so this is "within free-tier limits," not literally "free."
 
+## Reset all data
+
+To wipe all application data (Cognito users, DynamoDB records, and S3 worker
+photos / company logos) back to zero for one environment, use
+`scripts/reset-all.sh`. It defaults to a safe `--dry-run`; a real delete is
+irreversible and needs `--yes` plus a typed confirmation. See
+[`docs/reset-all.md`](docs/reset-all.md) for the full guide.
+
 ## AWS Agent Toolkit
 
 This app was built with the AWS Amplify skill from the
