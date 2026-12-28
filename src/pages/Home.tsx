@@ -147,26 +147,6 @@ export default function Home() {
         <p className="landing__caption">Scan this sample QR. No sign-in needed.</p>
       </section>
 
-      <section className="landing__section" aria-labelledby="sample-result">
-        <h2 id="sample-result" className="landing__h2">
-          What the resident sees
-        </h2>
-        <p className="landing__example-label">Example only</p>
-        <div className="result-card">
-          <img
-            className="result-card__avatar"
-            src={sampleWorkerPhoto}
-            alt="Sample worker photo"
-          />
-          <div className="result-card__name">Carlos Pérez</div>
-          <div className="result-card__company">Acme Plumbing</div>
-          <div className="result-card__row">
-            <span className="result-card__label">Time</span>
-            <span>Today, 3:00 PM</span>
-          </div>
-        </div>
-      </section>
-
       <p className="landing__trust">
         <span aria-hidden="true">🔒</span> Your code expires in 24 hours. We
         never store your phone.
