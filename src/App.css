@@ -992,8 +992,16 @@ td {
   }
 }
 
-/* Print: show only the voucher grid, several cards per sheet. */
+/* Print: Letter sheet, 4 vouchers per page in a 2x2 grid, with dashed crop
+   lines and corner crop marks so each card can be cut out with scissors.
+   Screen layout is untouched; everything here lives inside @media print. */
 @media print {
+  /* Letter paper with a comfortable margin on every side. */
+  @page {
+    size: letter;
+    margin: 0.5in;
+  }
+
   .no-print,
   .staff__nav {
     display: none !important;
@@ -1004,12 +1012,68 @@ td {
     padding: 0;
   }
 
+  /* Two columns across the 7.5in usable width; the row gap leaves room for a
+     second row so exactly 4 cards land on each sheet. */
   .vouchers {
-    gap: 0.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6in 0.4in;
+    margin-block-start: 0;
+    justify-items: center;
   }
 
-  /* Keep the same fixed size and QR-left / text-right layout when printing. */
+  /* Force exactly 4 vouchers per sheet: after every 4th card the next one
+     starts a fresh page. Deterministic regardless of card height. */
+  .voucher:nth-child(4n) {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  /* Slightly smaller fixed card in print so a 2x2 grid fits a Letter sheet
+     without clipping; QR-left / text-right and all fields are kept. */
   .voucher {
-    border: 1px solid #000;
+    --voucher-inline: 3.3in;
+    --voucher-block: 2.3in;
+    position: relative;
+    border: 1px dashed #000;
+    border-radius: 0;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Corner crop marks: two short solid lines meeting at each corner of the
+     card, drawn just outside the dashed edge as a cutting guide. The gradient
+     pair is painted on ::before (top-left + bottom-right) and ::after
+     (top-right + bottom-left) so all four corners get an L-shaped mark. */
+  .voucher::before,
+  .voucher::after {
+    content: "";
+    position: absolute;
+    inset: -0.12in;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    --mark: 0.18in;
+    --thick: 1px;
+  }
+
+  .voucher::before {
+    background-image:
+      linear-gradient(#000, #000), linear-gradient(#000, #000),
+      linear-gradient(#000, #000), linear-gradient(#000, #000);
+    background-position: top left, top left, bottom right, bottom right;
+    background-size:
+      var(--mark) var(--thick), var(--thick) var(--mark),
+      var(--mark) var(--thick), var(--thick) var(--mark);
+  }
+
+  .voucher::after {
+    background-image:
+      linear-gradient(#000, #000), linear-gradient(#000, #000),
+      linear-gradient(#000, #000), linear-gradient(#000, #000);
+    background-position: top right, top right, bottom left, bottom left;
+    background-size:
+      var(--mark) var(--thick), var(--thick) var(--mark),
+      var(--mark) var(--thick), var(--thick) var(--mark);
   }
 }
