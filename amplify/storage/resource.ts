@@ -23,11 +23,16 @@ export const storage = defineStorage({
       allow.groups(['owner', 'admin']).to(['read', 'write', 'delete']),
       allow.authenticated.to(['read', 'write', 'delete']),
     ],
-    // Company logos. Same access shape as worker photos: owner/admin staff
-    // upload and read them, with the authenticated grant as a fallback. Not a
+    // Company logos. Owner/admin staff upload, read and delete them. The
+    // `worker` group gets READ-ONLY: a worker must read their own company's
+    // logo to render it in the voucher header (same as the owner voucher).
+    // Without this read grant the worker's group role has no S3 policy for
+    // this prefix, so the presigned getUrl returns a 403 and the <img> breaks.
+    // Workers never upload or delete a logo, so no write/delete for them. Not a
     // public prefix; the app reads a logo via a short-lived presigned getUrl.
     'company-logos/*': [
       allow.groups(['owner', 'admin']).to(['read', 'write', 'delete']),
+      allow.groups(['worker']).to(['read']),
       allow.authenticated.to(['read', 'write', 'delete']),
     ],
   }),
