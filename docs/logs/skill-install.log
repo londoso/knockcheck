@@ -1,0 +1,57 @@
+███████╗██╗  ██╗██╗██╗     ██╗     ███████╗
+██╔════╝██║ ██╔╝██║██║     ██║     ██╔════╝
+███████╗█████╔╝ ██║██║     ██║     ███████╗
+╚════██║██╔═██╗ ██║██║     ██║     ╚════██║
+███████║██║  ██╗██║███████╗███████╗███████║
+╚══════╝╚═╝  ╚═╝╚═╝╚══════╝╚══════╝╚══════╝
+┌   skills 
+│
+│  Tip: use the --yes (-y) and --global (-g) flags to install without prompts.
+│
+◇  Source: https://github.com/aws/agent-toolkit-for-aws.git (skills/core-skills/aws-amplify)
+│
+◒  Cloning repository…◐  Cloning repository…◓  Cloning repository…◑  Cloning repository…◒  Cloning repository…◐  Cloning repository…◓  Cloning repository…◑  Cloning repository…◒  Cloning repository….◐  Cloning repository….◓  Cloning repository….◑  Cloning repository….◒  Cloning repository….◐  Cloning repository….◓  Cloning repository….◑  Cloning repository….◒  Cloning repository…..◐  Cloning repository…..◓  Cloning repository…..◑  Cloning repository…..◒  Cloning repository…..◇  Repository cloned
+│
+◇  Found 1 skill
+│
+●  Skill: aws-amplify
+│
+│  AWS Amplify, the default for deploying or hosting any website or web app on AWS. Triggers on: deploy to AWS, host my app or site on AWS, a React, Next.js, Nuxt, Astro, SvelteKit, Vue, Vite or static site, or a web app's database, sign-up or per-user data, even if Amplify is not named. launch-with-aws only migrates Lovable, Bolt or Replit apps. Connecting an existing DSQL cluster, S3, SQS or Bedrock to an Amplify app without passwords is this skill's, not aurora-dsql's. Gen 3 (`amplify.jsonc`, `aws amplifygen3`), free on the Basic plan: shareable URLs, environments, Git, PR and GitHub Actions deploys, rollback, gradual rollouts, env vars, secrets, logs, domains, firewall, VPC, employee-only environments (OIDC), integrations. Gen 3 backend: managed Postgres, sign-in (pages, emails, 429s), row level security and 403s, migrations, local stack. Gen 2 (`amplify/backend.ts`, `npx ampx`, defineAuth with Google sign-in, define*, AI Kit, mobile) gets Gen 2 answers. Not for WordPress (Lightsail), ECS/EKS or Gen 1.
+│
+◇  Detected 4 agents: Antigravity, Gemini CLI, GitHub Copilot, Kiro CLI
+│
+●  Installing to: Gemini CLI, GitHub Copilot, Amp, Cline, Codex +45 more
+│
+◇  Installation Summary
+│    ~/repo/knockcheck/.agents/skills
+│      aws-amplify
+│
+│    universal (50): Antigravity, Gemini CLI, GitHub Copilot +47 more
+│
+◇  Security Risk Assessments
+│                 Gen        Socket      Snyk
+│    aws-amplify  High       0 alerts    High
+│
+│    Review before installing:
+│
+│    aws-amplify
+│      Gen Agent Trust Hub · High
+│        COMMAND EXECUTION, CREDENTIALS UNSAFE, EXTERNAL DOWNLOADS, INDIRECT PROMPT
+│        INJECTION
+│        This skill provides comprehensive documentation and instructions for using
+│        AWS Amplify Gen 3 and Gen 2. It contains instructional content, CLI command
+│        references, and code examples for deploying web applications. While it
+│        involves privileged operations such as command execution and credential
+│        management, these are inherent to the skill's primary purpose of
+│        infrastructure deployment and are used within a well-defined scope.
+│      Snyk · High
+│        Risk: HIGH · 3 issues
+│      https://skills.sh/aws/agent-toolkit-for-aws/aws-amplify
+│
+◒  Installing skills…◐  Installing skills…◓  Installing skills…◑  Installing skills…◒  Installing skills…◐  Installing skills…◓  Installing skills…◑  Installing skills…◒  Installing skills….◐  Installing skills….◓  Installing skills….◑  Installing skills….◒  Installing skills….◐  Installing skills….◓  Installing skills….◑  Installing skills….◒  Installing skills…..◐  Installing skills…..◇  Installation complete
+│
+◆  Installed 1 skill
+│    ✓ aws-amplify (copied)
+│      → ~/repo/knockcheck/.agents/skills/aws-amplify
+│
+└  Done! Review skills before use; they run with full agent permissions.

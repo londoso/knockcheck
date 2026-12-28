@@ -1,0 +1,1207 @@
+/* Landing */
+.landing {
+  position: relative;
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+.landing__title {
+  margin: 0;
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  letter-spacing: -0.02em;
+}
+
+.landing__tagline {
+  margin: 0;
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  max-inline-size: 36ch;
+}
+
+.landing__note {
+  margin: 0;
+  max-inline-size: 48ch;
+  opacity: 0.75;
+  font-size: 0.95rem;
+}
+
+.landing__story {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  inline-size: 100%;
+  max-inline-size: 640px;
+  margin-block-start: 0.5rem;
+}
+
+.landing__story-problem,
+.landing__story-solution {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.25rem 1rem;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.landing__story-problem {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  opacity: 0.85;
+}
+
+.landing__story-solution {
+  background: rgba(61, 220, 132, 0.08);
+  border: 1px solid rgba(61, 220, 132, 0.5);
+}
+
+.landing__story-face {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.landing__story-solution .landing__story-face {
+  color: #3ddc84;
+  font-weight: 700;
+}
+
+.landing__story-head {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.landing__story-sub {
+  font-size: 0.85rem;
+  opacity: 0.6;
+  max-inline-size: 28ch;
+}
+
+.landing__story-status {
+  color: #3ddc84;
+  font-weight: 700;
+}
+
+.landing__story-arrow {
+  align-self: center;
+  font-size: 1.6rem;
+  opacity: 0.6;
+  transform: rotate(90deg);
+}
+
+@media (min-width: 560px) {
+  .landing__story {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .landing__story-arrow {
+    transform: none;
+  }
+}
+
+.landing__header {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+}
+
+.landing__wordmark {
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+}
+
+.landing__header .btn {
+  padding: 0.45rem 0.9rem;
+}
+
+.landing__section {
+  inline-size: 100%;
+  max-inline-size: 640px;
+  margin-block-start: 1rem;
+}
+
+.landing__h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.25rem, 3vw, 1.6rem);
+}
+
+/* How it works: three steps in a row, stacked on narrow screens. */
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.step__icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.step__title {
+  font-weight: 700;
+}
+
+.step__line {
+  font-size: 0.9rem;
+  opacity: 0.8;
+  max-inline-size: 22ch;
+}
+
+/* Try it: the scannable sample QR on a white chip so a camera can read it. */
+.landing__qr {
+  display: flex;
+  justify-content: center;
+}
+
+.landing__qr-img {
+  inline-size: 220px;
+  block-size: 220px;
+  background: #fff;
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.landing__qr-ph {
+  display: block;
+}
+
+.landing__caption {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+/* Sample result card: a static mockup of the resident's confirmation view. */
+.landing__example-label {
+  margin: 0 0 0.6rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.result-card {
+  margin-inline: auto;
+  max-inline-size: 320px;
+  padding: 1.5rem 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  text-align: center;
+}
+
+.result-card__avatar {
+  inline-size: 72px;
+  block-size: 72px;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: #aa3bff;
+}
+
+.result-card__name {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.result-card__company {
+  opacity: 0.8;
+  margin-block-end: 0.75rem;
+}
+
+.result-card__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.4rem;
+  border-block-start: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.95rem;
+}
+
+.result-card__label {
+  opacity: 0.6;
+}
+
+.result-card__valid {
+  color: #3ddc84;
+  font-weight: 700;
+}
+
+.landing__trust {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+@media (max-width: 560px) {
+  .steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn--primary {
+  background: #aa3bff;
+  color: #fff;
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+
+.btn--danger {
+  background: #d7263d;
+  color: #fff;
+  padding: 0.4rem 0.8rem;
+}
+
+.btn--danger:hover {
+  background: #b71e31;
+}
+
+/* Per-worker email-notification toggles in the Workers table. */
+.notify-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  align-items: flex-start;
+}
+
+.notify-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.notify-toggle input {
+  inline-size: auto;
+  margin: 0;
+}
+
+/* Auth: branded sign-in / sign-up screen.
+   The Amplify Authenticator card is themed in StaffLayout via createTheme; this
+   wraps it in a centered dark page with the KnockCheck wordmark + tagline. */
+.auth-shell {
+  min-block-size: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(170, 59, 255, 0.18), transparent 60%),
+    #16171d;
+}
+
+.auth-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 1.5rem 1rem 0.5rem;
+  text-align: center;
+}
+
+.auth-brand__wordmark {
+  font-weight: 700;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+  color: #f3f4f6;
+}
+
+.auth-brand__tagline {
+  font-size: 0.95rem;
+  color: #9ca3af;
+}
+
+/* Lets a visitor without a session leave the login page and return to the
+   public Home at '/'. Styled as a quiet text link (accent purple), never a
+   primary button. */
+.auth-brand__back {
+  margin-block-start: 0.5rem;
+  font-size: 0.9rem;
+  color: #c98bff;
+  text-decoration: none;
+}
+
+.auth-brand__back:hover {
+  text-decoration: underline;
+}
+
+/* Darker input fields than the card, so they read on the dark auth card.
+   The createTheme tokens cover colors/borders/buttons; this one background
+   is set here because FieldControlTokens has no backgroundColor token. */
+.auth-shell .amplify-input,
+.auth-shell .amplify-select,
+.auth-shell .amplify-field-group__outer-start .amplify-field-group-control {
+  background-color: #16171d;
+}
+
+.auth-shell .amplify-authenticator {
+  inline-size: 100%;
+  max-inline-size: 420px;
+}
+
+/* Staff shell */
+.staff {
+  min-block-size: 100dvh;
+  background: #16171d;
+  color: #9ca3af;
+}
+
+.staff__nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  padding: 0.85rem 1.5rem;
+  border-block-end: 1px solid rgba(255, 255, 255, 0.1);
+  background: #1d1f27;
+}
+
+.staff__brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-decoration: none;
+  color: #f3f4f6;
+  letter-spacing: -0.01em;
+  margin-inline-end: auto;
+}
+
+.staff__wordmark {
+  line-height: 1;
+}
+
+.staff__company {
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: #9ca3af;
+  padding-inline-start: 0.6rem;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.18);
+  line-height: 1;
+}
+
+.staff__links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 9px;
+}
+
+.staff__user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-inline-start: auto;
+}
+
+/* Avatar button + its dropdown menu (company header, Settings, Sign out). */
+.staff__menu {
+  position: relative;
+}
+
+.staff__avatar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.2rem 0.4rem 0.2rem 0.2rem;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  cursor: pointer;
+  color: #f3f4f6;
+}
+
+.staff__avatar:hover,
+.staff__avatar[aria-expanded='true'] {
+  border-color: #aa3bff;
+}
+
+.staff__avatar-initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: #aa3bff;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.staff__avatar-caret {
+  font-size: 0.7rem;
+  color: #9ca3af;
+}
+
+.staff__dropdown {
+  position: absolute;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-end: 0;
+  min-inline-size: 220px;
+  max-inline-size: calc(100vw - 2rem);
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem;
+  background: #23252f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  z-index: 20;
+}
+
+.staff__dropdown-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem 0.6rem;
+  border-block-end: 1px solid rgba(255, 255, 255, 0.1);
+  margin-block-end: 0.25rem;
+}
+
+.staff__dropdown-company {
+  font-weight: 700;
+  color: #f3f4f6;
+}
+
+.staff__dropdown-email {
+  font-size: 0.8rem;
+  color: #9ca3af;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.staff__dropdown-item {
+  display: block;
+  inline-size: 100%;
+  text-align: start;
+  padding: 0.5rem 0.6rem;
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  color: #e5e7eb;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.staff__dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.staff__dropdown-item--danger {
+  color: #ff6b6b;
+}
+
+.staff__dropdown-item--danger:hover {
+  background: rgba(255, 107, 107, 0.12);
+  color: #ff8585;
+}
+
+.staff__logo {
+  block-size: 28px;
+  inline-size: auto;
+  max-inline-size: 120px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.settings-logo-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-block: 0.5rem;
+}
+
+.settings-logo-preview__img {
+  max-inline-size: 160px;
+  max-block-size: 80px;
+  object-fit: contain;
+  background: #fff;
+  padding: 6px;
+  border-radius: 8px;
+}
+
+.staff__nav a:not(.staff__brand) {
+  text-decoration: none;
+  color: #9ca3af;
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+}
+
+.staff__nav a:not(.staff__brand):hover {
+  color: #f3f4f6;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.staff__nav a.active {
+  color: #fff;
+  background: rgba(170, 59, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(170, 59, 255, 0.5);
+  text-decoration: none;
+}
+
+.staff__spacer {
+  flex: 1;
+}
+
+.staff__who {
+  font-size: 0.85rem;
+  color: #9ca3af;
+}
+
+.staff__nav .btn--ghost {
+  color: #f3f4f6;
+  border-color: rgba(255, 255, 255, 0.25);
+  padding: 0.4rem 0.85rem;
+}
+
+.staff__nav .btn--ghost:hover {
+  border-color: #aa3bff;
+  color: #fff;
+}
+
+.staff__main {
+  max-inline-size: 900px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem;
+  color: #c7c9d1;
+}
+
+.staff__main h1 {
+  color: #f3f4f6;
+}
+
+/* Generic page bits */
+.page-head h1 {
+  margin: 0;
+}
+
+.page-head .sub {
+  margin: 0.25rem 0 1rem;
+  opacity: 0.7;
+}
+
+.card {
+  border: 1px solid #e5e4e7;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-block: 1rem;
+}
+
+/* Staff pages run on the dark brand, so their cards/forms/tables use the
+   dark palette instead of the light defaults above. */
+.staff .card {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.staff .card h2,
+.staff .page-head h1 {
+  color: #f3f4f6;
+}
+
+.staff form label {
+  color: #d4d6dd;
+}
+
+.staff form input,
+.staff form select,
+.staff form textarea {
+  background: #16171d;
+  color: #f3f4f6;
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.staff form input:focus,
+.staff form select:focus,
+.staff form textarea:focus {
+  outline: none;
+  border-color: #aa3bff;
+}
+
+.staff th,
+.staff td {
+  border-block-end-color: rgba(255, 255, 255, 0.1);
+}
+
+.staff .badge {
+  background: rgba(170, 59, 255, 0.18);
+  color: #e9d5ff;
+}
+
+.card h2 {
+  margin-block-start: 0;
+}
+
+form label {
+  display: block;
+  margin-block: 0.6rem;
+  font-weight: 600;
+}
+
+form input,
+form select,
+form textarea {
+  display: block;
+  inline-size: 100%;
+  box-sizing: border-box;
+  margin-block-start: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid #c9c7cf;
+  border-radius: 6px;
+  font: inherit;
+}
+
+form textarea {
+  resize: vertical;
+  min-block-size: 3.5rem;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  margin-block-start: 1rem;
+}
+
+th,
+td {
+  text-align: start;
+  padding: 0.5rem;
+  border-block-end: 1px solid #e5e4e7;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #f0eef5;
+  font-size: 0.8rem;
+}
+
+.error {
+  color: #b00020;
+}
+
+.ok {
+  color: #0a7d2c;
+}
+
+/* Visit QR callout */
+.callout-ok {
+  border: 1px solid #aa3bff;
+  background: rgba(170, 59, 255, 0.08);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-block: 1rem;
+  text-align: center;
+}
+
+.co-title {
+  font-weight: 700;
+  margin-block-end: 0.75rem;
+}
+
+.co-qr {
+  inline-size: 240px;
+  block-size: 240px;
+  background: #fff;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.co-hint {
+  max-inline-size: 46ch;
+  margin: 0.75rem auto 0.5rem;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.co-link {
+  word-break: break-all;
+  font-size: 0.85rem;
+}
+
+/* Public validate page */
+.validate {
+  max-inline-size: 460px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+  text-align: center;
+}
+
+.validate__photo {
+  inline-size: 200px;
+  block-size: 200px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.validate__fields {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1rem;
+  text-align: start;
+  max-inline-size: 320px;
+  margin: 1rem auto;
+}
+
+.validate__fields dt {
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+.validate__fields dd {
+  margin: 0;
+}
+
+.validate__example {
+  display: inline-block;
+  margin: 0 auto 0.75rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid #8ab4f8;
+  border-radius: 999px;
+  background: rgba(138, 180, 248, 0.12);
+  color: #8ab4f8;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.validate__warn {
+  margin-block-start: 1.5rem;
+  padding: 0.75rem;
+  border: 1px solid #e5b000;
+  background: rgba(229, 176, 0, 0.1);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+/* Vouchers: a printable grid of QR cards, one card per line on screen. */
+.vouchers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-block-start: 1rem;
+}
+
+/* Fixed-size card: QR on the left, text column on the right. Every card is the
+   same width and height regardless of content; longer address/reason text is
+   clamped so it can never change the card size. */
+.voucher {
+  --voucher-inline: 380px;
+  --voucher-block: 260px;
+  box-sizing: border-box;
+  inline-size: var(--voucher-inline);
+  block-size: var(--voucher-block);
+  border: 1px solid #c9c7cf;
+  border-radius: 12px;
+  padding: 0.85rem;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: left;
+  overflow: hidden;
+  break-inside: avoid;
+}
+
+/* Left: QR at a fixed size that never shrinks. */
+.voucher__qr {
+  flex: 0 0 auto;
+  inline-size: 170px;
+  block-size: 170px;
+  background: #fff;
+  padding: 6px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+/* Right: the text column, left-aligned, taking the remaining width. */
+.voucher__body {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  text-align: left;
+  overflow: hidden;
+}
+
+.voucher__company {
+  font-weight: 700;
+  font-size: 0.95rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.voucher__worker {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-block-start: 0.15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.voucher__when {
+  opacity: 0.75;
+  font-size: 0.85rem;
+  margin-block: 0.15rem 0.4rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.voucher__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-block-end: 0.3rem;
+  min-inline-size: 0;
+}
+
+.voucher__logo {
+  block-size: 28px;
+  inline-size: auto;
+  max-inline-size: 120px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.voucher__client {
+  margin-block: 0.15rem 0.4rem;
+  font-size: 0.82rem;
+  min-inline-size: 0;
+}
+
+.voucher__client-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.voucher__client-address {
+  opacity: 0.8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.voucher__reason {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.voucher__note {
+  margin-block-start: auto;
+  padding-block-start: 0.4rem;
+  font-size: 0.72rem;
+  opacity: 0.7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Screen only: the card is wider and grows with its content so the owner can
+   read the client name, address, time and reason in full. Long text wraps
+   onto several lines instead of being clamped with an ellipsis. Print is left
+   exactly as it is (fixed 7in x 2.7in card, 3 per sheet) by the @media print
+   block below, which keeps the fixed block-size and the clamped fields. */
+@media screen {
+  .voucher {
+    --voucher-inline: min(560px, 100%);
+    block-size: auto;
+    min-block-size: var(--voucher-block);
+    align-items: flex-start;
+  }
+
+  .voucher__body {
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .voucher__worker,
+  .voucher__when,
+  .voucher__client-name,
+  .voucher__client-address,
+  .voucher__reason {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Narrow screens: stack the staff nav groups so nothing overflows at 320px. */
+@media (max-width: 560px) {
+  .staff__nav {
+    gap: 0.6rem 0.9rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .staff__brand {
+    margin-inline-end: auto;
+    font-size: 1rem;
+    min-inline-size: 0;
+  }
+
+  .staff__company {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-inline-size: 40vw;
+  }
+
+  /* Center link capsule drops to its own full-width row and may wrap. */
+  .staff__links {
+    order: 3;
+    inline-size: 100%;
+    justify-content: center;
+  }
+
+  .staff__links a {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .staff__user {
+    margin-inline-start: 0;
+  }
+}
+
+/* Print: Letter sheet, 4 vouchers per page in a 2x2 grid, with dashed crop
+   lines and corner crop marks so each card can be cut out with scissors.
+   Screen layout is untouched; everything here lives inside @media print. */
+@media print {
+  /* Letter paper with a comfortable margin on every side. */
+  @page {
+    size: letter;
+    margin: 0.5in;
+  }
+
+  /* Print ONLY the voucher cards. Hide everything on the page by visibility,
+     then turn visibility back on for the .vouchers subtree alone. Unlike the
+     old `.staff img/svg` rules, this also kills any stray icon/logo that lives
+     OUTSIDE .staff (e.g. a favicon-style brand mark), because the hide covers
+     the whole body, not just the app layout. Visibility (not display:none)
+     keeps the .voucher crop-mark pseudo-elements, which inherit visible from
+     their now-visible host card. */
+  body * {
+    visibility: hidden;
+  }
+
+  .vouchers,
+  .vouchers * {
+    visibility: visible;
+  }
+
+  /* Pin the voucher list to the top-left of the printable area so it is not
+     pushed down by the (now invisible) chrome that still occupies layout. */
+  .vouchers {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: 100%;
+  }
+
+  /* Keep the explicit no-print region and app chrome out of layout entirely. */
+  .no-print,
+  .staff__nav,
+  .staff__brand,
+  .staff__logo {
+    display: none !important;
+  }
+
+  .staff__main {
+    max-inline-size: none;
+    padding: 0;
+  }
+
+  /* No phantom trailing blank page, without depending on the DOM depth of
+     .vouchers. The page chrome (h1, the date form, errors, hints) ALL carries
+     .no-print, so the `.no-print { display:none }` rule above already removes
+     its flow height. The only remaining flow element is .vouchers, and it is
+     position:absolute, so it adds no height either. The page wrapper <div>
+     between .staff__main and .vouchers therefore collapses to zero height, and
+     the printed document is exactly as tall as the absolutely-placed cards
+     (1-3 vouchers = 1 sheet, 4-6 = 2 sheets, no blank page at the end).
+
+     The earlier `.staff__main > *:not(.vouchers) { display:none }` rule is gone:
+     in the real markup .vouchers is NOT a direct child of .staff__main (there
+     is a wrapper <div> in between), so that rule hid the wrapper and with it
+     every voucher card, printing a blank sheet. Collapsing .staff/.staff__main
+     height is enough and does not touch the wrapper. */
+  .staff,
+  .staff__main {
+    height: auto;
+    min-block-size: 0;
+  }
+
+  /* One voucher per line: a single column spanning the 7.5in usable width.
+     The block gap separates the three stacked cards on each sheet. */
+  .vouchers {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.3in;
+    margin-block-start: 0;
+    justify-items: center;
+  }
+
+  /* Force exactly 3 vouchers per sheet: after every 3rd card the next one
+     starts a fresh page. Deterministic regardless of card height. */
+  .voucher:nth-child(3n):not(:last-child) {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  /* Full-width horizontal card in print: QR-left / text-right, all fields
+     kept. Width is almost the whole usable width; height is sized so three
+     cards plus gaps fit a Letter sheet (3 x 2.7in + 2 x 0.4in < 9in usable). */
+  .voucher {
+    --voucher-inline: 7in;
+    /* Taller card so a long client address prints in full. Three 2.9in cards
+       plus two 0.3in gaps = 9.3in, comfortably inside the ~10in usable height
+       of a Letter sheet (11in - 2 x 0.5in margin), leaving slack so
+       break-inside:avoid never spills a full group onto an extra page and
+       .voucher:nth-child(3n) keeps exactly 3 vouchers per sheet. */
+    --voucher-block: 2.9in;
+    position: relative;
+    border: 1px dashed #000;
+    border-radius: 0;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Print: let the text column grow and wrap instead of clamping with an
+     ellipsis. The base .voucher__* rules set white-space:nowrap +
+     text-overflow:ellipsis for the screen's fixed card; in print the owner
+     must read the full client name, address, reason, time, worker and
+     company, so override them to wrap onto several lines inside the card. */
+  .voucher__body {
+    overflow: visible;
+  }
+
+  .voucher__company,
+  .voucher__worker,
+  .voucher__when,
+  .voucher__client-name,
+  .voucher__client-address,
+  .voucher__reason,
+  .voucher__note {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* Slightly smaller client block in print so even a very long wrapped address
+     + reason stays inside the fixed 2.9in card height without being clipped by
+     the card's overflow:hidden. Keeps every line readable. */
+  .voucher__client {
+    font-size: 0.76rem;
+    line-height: 1.25;
+  }
+
+  /* A larger QR on the wider print card; it still never shrinks. */
+  .voucher__qr {
+    inline-size: 2.1in;
+    block-size: 2.1in;
+  }
+
+  /* Corner crop marks: two short solid lines meeting at each corner of the
+     card, drawn just outside the dashed edge as a cutting guide. The gradient
+     pair is painted on ::before (top-left + bottom-right) and ::after
+     (top-right + bottom-left) so all four corners get an L-shaped mark. */
+  .voucher::before,
+  .voucher::after {
+    content: "";
+    position: absolute;
+    inset: -0.12in;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    --mark: 0.18in;
+    --thick: 1px;
+  }
+
+  .voucher::before {
+    background-image:
+      linear-gradient(#000, #000), linear-gradient(#000, #000),
+      linear-gradient(#000, #000), linear-gradient(#000, #000);
+    background-position: top left, top left, bottom right, bottom right;
+    background-size:
+      var(--mark) var(--thick), var(--thick) var(--mark),
+      var(--mark) var(--thick), var(--thick) var(--mark);
+  }
+
+  .voucher::after {
+    background-image:
+      linear-gradient(#000, #000), linear-gradient(#000, #000),
+      linear-gradient(#000, #000), linear-gradient(#000, #000);
+    background-position: top right, top right, bottom left, bottom left;
+    background-size:
+      var(--mark) var(--thick), var(--thick) var(--mark),
+      var(--mark) var(--thick), var(--thick) var(--mark);
+  }
+}
