@@ -2,20 +2,25 @@
 
 ## Overview, and the problem it solves
 
-Home-service visits put a stranger at your door. A technician arrives to install
-internet, read a meter, or fix a pipe, and the resident has no reliable way to
-confirm that this person is the one the company actually sent. Impersonation at
-the doorstep is a real risk, and it falls hardest on people who are home during
-the day: older residents, families with children, anyone alone.
+Picture an older woman who lives alone and is waiting for the internet technician
+(an example, not a real customer). Someone knocks and says, "I'm from your
+internet company." She is home by herself, and she has no way to know if that is
+true. Opening the door feels risky; turning the worker away feels rude and might
+cost her the repair. It is a small, everyday decision made under pressure, and
+impersonation at the doorstep is a real enough risk that her hesitation is
+rational.
 
-KnockCheck closes that gap. A home-service company signs in, registers its field
-workers, and schedules a visit. Each visit mints a one-time QR code that stays
-valid for 24 hours. At the door, the worker shows the QR and the resident scans
-it. A public page then shows exactly what the resident needs to decide whether to
-open: the worker's name, the company, the scheduled time, and the worker's photo.
-If the code is missing, wrong, cancelled, or expired, the page shows a single
-generic "not valid" message. The resident installs nothing and signs in to
-nothing. The whole check happens in seconds, right at the door.
+KnockCheck answers her question in seconds. The worker shows a voucher with a QR
+code; she scans it with her phone and a public page shows exactly what she needs:
+the worker's name, the company, the scheduled time, and the worker's photo,
+stamped Valid or Not valid. If the code is missing, wrong, cancelled, or expired,
+the page shows a single generic "not valid" message. She installs nothing and
+signs in to nothing. Now she can open the door calmly, or decide not to.
+
+The home-service company is how that peace of mind reaches her. It signs in,
+registers its field workers, schedules each visit, which mints a one-time QR code
+valid for 24 hours, and hands the worker a voucher that carries the code. The
+company is the means; the resident at the door is who the app is really for.
 
 The app is built on AWS Amplify Gen 2: Amazon Cognito for staff sign-in, AWS
 AppSync and Amazon DynamoDB for data, Amazon S3 for worker photos, and two AWS
@@ -75,14 +80,17 @@ monthly floor. An AWS account still requires a payment method on file, so this i
 
 ## Category
 
-KnockCheck is a Commercial Potential entry: it names a specific buyer (a
-home-service company), a specific end user (the resident at the door), and a
-clear, recurring problem worth paying to solve.
+KnockCheck is a Daily Life Enhancement entry. It takes a small, stressful moment
+that happens in ordinary life, a stranger knocking and claiming to be from a
+company, and makes it simple and safe to handle. The resident does nothing to set
+it up, installs nothing, and signs in to nothing: they just scan a code and get a
+clear Valid or Not valid. The home-service company and its voucher are the means
+that carry this reassurance to the door.
 
-#commercial-potential
+#daily-life-enhancement
 
 ## Links
 
 - Live app: https://main.d3l0dt4q6w5bsz.amplifyapp.com
-- Code repository: REPO_URL (to be filled by owner)
-- Demo video: VIDEO_URL (to be filled)
+- Code repository: https://github.com/londoso/knockcheck
+- Demo video: <DEMO VIDEO URL>
