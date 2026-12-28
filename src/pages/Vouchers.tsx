@@ -206,22 +206,24 @@ export default function Vouchers() {
         <div className="vouchers">
           {vouchers.map((vc) => (
             <article key={vc.visitId} className="voucher">
-              {logoUrl && (
-                <img className="voucher__logo" src={logoUrl} alt="Company logo" />
-              )}
-              <div className="voucher__company">{companyName ?? 'KnockCheck'}</div>
-              <div className="voucher__worker">{vc.workerName}</div>
-              <div className="voucher__when">
-                {new Date(vc.scheduledTime * 1000).toLocaleString()}
-              </div>
-              <div className="voucher__client">
-                <div className="voucher__client-name">{vc.clientName}</div>
-                <div className="voucher__client-address">{vc.clientAddress}</div>
-                <div className="voucher__reason">Reason: {vc.visitReason}</div>
-              </div>
               <img className="voucher__qr" src={vc.qrDataUrl} alt="Visit validation QR code" />
-              <div className="voucher__note">
-                Scan at the door. Valid for 24 hours after the scheduled time.
+              <div className="voucher__body">
+                {logoUrl && (
+                  <img className="voucher__logo" src={logoUrl} alt="Company logo" />
+                )}
+                <div className="voucher__company">{companyName ?? 'KnockCheck'}</div>
+                <div className="voucher__worker">{vc.workerName}</div>
+                <div className="voucher__when">
+                  {new Date(vc.scheduledTime * 1000).toLocaleString()}
+                </div>
+                <div className="voucher__client">
+                  <div className="voucher__client-name">{vc.clientName}</div>
+                  <div className="voucher__client-address">{vc.clientAddress}</div>
+                  <div className="voucher__reason">Reason: {vc.visitReason}</div>
+                </div>
+                <div className="voucher__note">
+                  Scan at the door. Valid for 24 hours after the scheduled time.
+                </div>
               </div>
             </article>
           ))}
