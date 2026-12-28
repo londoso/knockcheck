@@ -1078,6 +1078,23 @@ td {
     padding: 0;
   }
 
+  /* No phantom trailing blank page. The print mask uses visibility:hidden so
+     the hidden chrome (h1, the date form, etc.) STAYS in layout and keeps the
+     document a full 11in tall; since .vouchers is position:absolute it adds no
+     flow height, so the document overflows onto an empty second sheet. Collapse
+     that flow: take every non-voucher child of .staff__main out of layout, so
+     the printed document is exactly as tall as the absolutely-placed cards
+     (1-3 vouchers = 1 sheet, 4-6 = 2 sheets, with no blank page at the end). */
+  .staff,
+  .staff__main {
+    height: auto;
+    min-block-size: 0;
+  }
+
+  .staff__main > *:not(.vouchers) {
+    display: none !important;
+  }
+
   /* One voucher per line: a single column spanning the 7.5in usable width.
      The block gap separates the three stacked cards on each sheet. */
   .vouchers {
