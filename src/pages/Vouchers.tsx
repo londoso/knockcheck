@@ -208,10 +208,12 @@ export default function Vouchers() {
             <article key={vc.visitId} className="voucher">
               <img className="voucher__qr" src={vc.qrDataUrl} alt="Visit validation QR code" />
               <div className="voucher__body">
-                {logoUrl && (
-                  <img className="voucher__logo" src={logoUrl} alt="Company logo" />
-                )}
-                <div className="voucher__company">{companyName ?? 'KnockCheck'}</div>
+                <div className="voucher__brand">
+                  {logoUrl && (
+                    <img className="voucher__logo" src={logoUrl} alt="Company logo" />
+                  )}
+                  <div className="voucher__company">{companyName ?? 'KnockCheck'}</div>
+                </div>
                 <div className="voucher__worker">{vc.workerName}</div>
                 <div className="voucher__when">
                   {new Date(vc.scheduledTime * 1000).toLocaleString()}

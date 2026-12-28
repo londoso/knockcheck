@@ -206,7 +206,9 @@ export default function MyVisits() {
             <article key={vc.visitId} className="voucher">
               <img className="voucher__qr" src={vc.qrDataUrl} alt="Visit validation QR code" />
               <div className="voucher__body">
-                <div className="voucher__company">{vc.companyName || 'KnockCheck'}</div>
+                <div className="voucher__brand">
+                  <div className="voucher__company">{vc.companyName || 'KnockCheck'}</div>
+                </div>
                 <div className="voucher__worker">{vc.workerName}</div>
                 <div className="voucher__when">
                   {new Date(vc.scheduledTime * 1000).toLocaleString()}
