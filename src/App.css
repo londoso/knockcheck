@@ -1012,34 +1012,41 @@ td {
     padding: 0;
   }
 
-  /* Two columns across the 7.5in usable width; the row gap leaves room for a
-     second row so exactly 4 cards land on each sheet. */
+  /* One voucher per line: a single column spanning the 7.5in usable width.
+     The block gap separates the three stacked cards on each sheet. */
   .vouchers {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.6in 0.4in;
+    grid-template-columns: 1fr;
+    gap: 0.4in;
     margin-block-start: 0;
     justify-items: center;
   }
 
-  /* Force exactly 4 vouchers per sheet: after every 4th card the next one
+  /* Force exactly 3 vouchers per sheet: after every 3rd card the next one
      starts a fresh page. Deterministic regardless of card height. */
-  .voucher:nth-child(4n) {
+  .voucher:nth-child(3n) {
     break-after: page;
     page-break-after: always;
   }
 
-  /* Slightly smaller fixed card in print so a 2x2 grid fits a Letter sheet
-     without clipping; QR-left / text-right and all fields are kept. */
+  /* Full-width horizontal card in print: QR-left / text-right, all fields
+     kept. Width is almost the whole usable width; height is sized so three
+     cards plus gaps fit a Letter sheet (3 x 2.7in + 2 x 0.4in < 9in usable). */
   .voucher {
-    --voucher-inline: 3.3in;
-    --voucher-block: 2.3in;
+    --voucher-inline: 7in;
+    --voucher-block: 2.7in;
     position: relative;
     border: 1px dashed #000;
     border-radius: 0;
     break-inside: avoid;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+
+  /* A larger QR on the wider print card; it still never shrinks. */
+  .voucher__qr {
+    inline-size: 2.1in;
+    block-size: 2.1in;
   }
 
   /* Corner crop marks: two short solid lines meeting at each corner of the
