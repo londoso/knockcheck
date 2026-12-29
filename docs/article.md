@@ -22,28 +22,27 @@ registers its field workers, schedules each visit, which mints a one-time QR cod
 valid for 24 hours, and hands the worker a voucher that carries the code. The
 company is the means; the resident at the door is who the app is really for.
 
+## The "aha" moment
+
+The aha was how little the person at the door has to do. Here is a made-up
+example. Marta, 74, lives alone. A man in a blue jacket knocks and says he is
+from her internet company. Before, she would have stood behind the door and
+guessed. Now he holds up his voucher. She points her phone at the QR code. Five
+seconds later the screen says "Valid" with his name, his company, his time slot
+and his photo. She checks that the face matches and opens the door. No app to
+install, no account, no phone call to a hotline.
+
+That is the whole idea: the person at the door checks the visitor alone, in about
+five seconds, just by scanning. Behind it sits one public page that asks one
+Lambda-backed query and gets back only masked display fields, and every bad code
+gets the same "not valid" answer.
+
+## How it was built
+
 The app is built on AWS Amplify Gen 2: Amazon Cognito for staff sign-in, AWS
 AppSync and Amazon DynamoDB for data, Amazon S3 for worker photos, and two AWS
 Lambda functions for the token-minting mutation and the public validate query.
 The frontend is React and Vite, deployed to AWS Amplify Hosting.
-
-## The "aha" moment
-
-The hardest design decision was the public, no-login validate page. The obvious
-path in Amplify is to mark the Visit model readable with a public API key. That
-is a trap. A model-level public read exposes every field of every matching row,
-which would leak the token hash and any stored visit detail to anyone who probes
-the API. It breaks the entire point of the product, which is data minimization.
-
-The pivot that made KnockCheck work was to make the public surface a single
-custom Lambda-backed query, gated public on the query alone and never on a model.
-The query takes a token, hashes it, resolves the visit through a `byTokenHash`
-secondary index, applies the 24-hour expiry in code (not a database TTL, which is
-best-effort and wrong for an authorization decision), and returns only four
-display fields. Every failure, missing or invalid or cancelled or expired,
-collapses to one identical response, so tokens cannot be enumerated. The Visit
-model itself stays private and owner-scoped. One public door, four fields out,
-nothing else.
 
 ## A tip that helped
 
