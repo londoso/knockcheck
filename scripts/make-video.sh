@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Builds video/knockcheck-demo.mp4 from video/narration.txt (one line per scene).
-# Needs: macOS `say`, node + repo playwright (chromium), and an ffmpeg with libx264+aac
+# Voice: Piper neural TTS (en_GB-cori-high, public domain) by default; set VOICE=<macOS voice>
+# (e.g. VOICE=Samantha) to use `say` instead. Piper needs a python 3.11 venv:
+#   python3.11 -m venv /tmp/pv/venv && /tmp/pv/venv/bin/pip install piper-tts   (override: PIPER_PY)
+# Model downloads once from the public rhasspy/piper-voices repo (no key, no account).
+# Needs: node + repo playwright (chromium), and an ffmpeg with libx264+aac
 # (set FFMPEG=/path/to/ffmpeg). Visuals: live public pages recorded with Playwright;
 # staff scenes are rendered from the live app CSS with SYNTHETIC data (no sign-in).
 set -euo pipefail
@@ -11,11 +15,27 @@ W=video/build; mkdir -p "$W" logs
 rm -f "$W"/list.txt "$W"/*.webm "$W"/*.mp4 "$W"/*.aiff "$W"/*.wav "$W"/dur.json
 
 # 1. narration: one clip per line (10 lines = 10 scenes; scene length = clip length + 0.8 s)
+# 0.15 s fade in and out on every clip (no clicks at the joins); the areverse pair fades the tail.
+FADE="volume=-3dB,afade=t=in:d=0.15,areverse,afade=t=in:d=0.15,areverse"  # -3 dB: Piper peaks at 0 dBFS
+PIPER_PY="${PIPER_PY:-/tmp/pv/venv/bin/python}"
+PIPER_MODEL="${PIPER_MODEL:-en_GB-cori-high}"
+M=video/build/models; mkdir -p "$M"
+if [ -z "${VOICE:-}" ]; then
+  if [ ! -f "$M/$PIPER_MODEL.onnx" ]; then
+    U="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/cori/high/$PIPER_MODEL"
+    curl -fL -o "$M/$PIPER_MODEL.onnx" "$U.onnx"; curl -fL -o "$M/$PIPER_MODEL.onnx.json" "$U.onnx.json"
+  fi
+fi
 i=0
 while IFS= read -r line; do
   i=$((i+1))
-  say -v "${VOICE:-Samantha}" -r "${RATE:-150}" -o "$W/n$i.aiff" "$line"
-  "$FFMPEG" -hide_banner -loglevel error -y -i "$W/n$i.aiff" -ar 44100 -ac 1 "$W/n$i.wav"
+  if [ -n "${VOICE:-}" ]; then
+    say -v "$VOICE" -r "${RATE:-150}" -o "$W/n$i.aiff" "$line"
+    "$FFMPEG" -hide_banner -loglevel error -y -i "$W/n$i.aiff" -af "$FADE" -ar 44100 -ac 1 "$W/n$i.wav"
+  else
+    printf '%s' "$line" | "$PIPER_PY" -m piper -m "$M/$PIPER_MODEL.onnx" --length-scale "${LENGTH_SCALE:-1.3}" -f "$W/n$i.raw.wav" >/dev/null 2>&1
+    "$FFMPEG" -hide_banner -loglevel error -y -i "$W/n$i.raw.wav" -af "$FADE" -ar 44100 -ac 1 "$W/n$i.wav"
+  fi
 done < video/narration.txt
 N=$i
 
