@@ -139,26 +139,10 @@ cp -R skills/core-skills/aws-amplify/SKILL.md \
 Either way the result is `.kiro/skills/aws-amplify/SKILL.md` plus its
 `references/` library, which is exactly what Kiro loads as a workspace skill.
 
-## AWS Security Agent plugin (`aws-agents-for-devsecops`)
+## Security scanning
 
-Source: `aws/agent-toolkit-for-aws`, dir `plugins/aws-agents-for-devsecops`
-(v2.1.0, commit `bb7730c`). Kiro's official route is Powers panel >
-Add power from GitHub
-(`https://github.com/aws/agent-toolkit-for-aws/tree/main/plugins/aws-agents-for-devsecops`).
-Here it was installed by files instead. Log: `docs/logs/security-agent-install.log`.
-
-Installed (trimmed to code scanning only):
-
-- 4 skills in `.kiro/skills/`: `setup-security-agent`,
-  `scanning-with-aws-security-agent`, `diff-scanning-with-aws-security-agent`,
-  `remediating-with-aws-security-agent`.
-- The Ops Agent skills, the other Security Agent skills, `.kiro/CHANGELOG.md`
-  and the MCP config were removed. KnockCheck only needs code scanning.
-- No steering files: the plugin ships none.
-
-Owner step (not done by the agent):
-
-- `setup-security-agent` creates an agent space, an IAM role and an S3 bucket
-  in AWS. It needs the owner's explicit "go" first, and the
-  `Project=knockcheck` tag. Scans also act on AWS. Do not run any of this
-  without "go".
+AWS Security Agent was evaluated and dropped for cost: no free tier, and a
+minimum of 20 task-hours per scan. Its four skills were removed from
+`.kiro/skills/`. Security scanning is done with free tools (see
+`docs/security-scan.md` once present). The old install log,
+`docs/logs/security-agent-install.log`, is kept as history.

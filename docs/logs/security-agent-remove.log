@@ -1,0 +1,9 @@
+verdict: pass
+--- ls .kiro/skills
+aws-amplify
+reset-system
+--- removed
+setup-security-agent
+scanning-with-aws-security-agent
+diff-scanning-with-aws-security-agent
+remediating-with-aws-security-agent
