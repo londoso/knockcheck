@@ -39,18 +39,31 @@ users, records, logos and photos are gone for good.
 
 ## Requirements
 
-- AWS CLI installed.
+- AWS CLI v2 and `jq` installed and on your `PATH`.
+- `amplify_outputs.json` at the repo root (optional). When present, the script
+  reads the user pool id, region, and bucket name from it. When absent, pass
+  `--pool-id`, `--region`, and `--bucket` on the command line.
 - AWS credentials or a profile with permission to delete from Cognito,
   DynamoDB and S3. See [docs/reset-all.md](../../../docs/reset-all.md) for the
   exact permissions and profile setup.
 
+## Rule for the agent using this skill
+
+Never run the real deletion. Never pass `--yes`. Only the owner runs it, in
+their own terminal, and only after saying so in chat. The agent runs the dry
+run only. This skill guides the user; it does not delete data on its own.
+
 ## Safe procedure (mandatory)
+
+`--dry-run` is the default: running the script with no flags changes nothing.
 
 1. Run a dry run first and READ the printed plan:
 
    ```sh
-   ./scripts/reset-all.sh --dry-run
+   ./scripts/reset-all.sh --dry-run 2>&1 | tee logs/reset-dryrun.log
    ```
+
+   Report the exit code (`${pipestatus[1]}` in zsh, `${PIPESTATUS[0]}` in bash).
 
 2. If there are several environments, pick one by its suffix:
 
@@ -58,15 +71,11 @@ users, records, logos and photos are gone for good.
    ./scripts/reset-all.sh --dry-run --env-suffix <suffix>
    ```
 
-3. Only after reading the plan, run the real deletion. It also asks you to type
-   the phrase `RESET` to confirm:
+3. **Run by the owner in their own terminal, never by the agent.** Only after
+   reading the plan, the owner runs the real deletion. It also asks them to type
+   the phrase `RESET` to confirm. Save the output to `logs/` and report the
+   exit code:
 
    ```sh
-   ./scripts/reset-all.sh --yes --env-suffix <suffix>
+   ./scripts/reset-all.sh --yes --env-suffix <suffix> 2>&1 | tee logs/reset-run.log
    ```
-
-## Rule for the agent using this skill
-
-Never run the real deletion unless the user asks for it explicitly and
-confirms. By default, show the dry run only. This skill guides the user; it
-does not delete data on its own.

@@ -80,7 +80,7 @@ Wire integrations using `aws amplifygen3 integration connect` / `disconnect`. Do
 ## Deleting Integrations
 
 ```bash
-# Delete the integration resource, after the user confirms (--yes skips the prompt; required in non-interactive shells)
+# Delete the integration resource, after the user confirms (add --yes only after the owner's explicit approval in chat; it skips the prompt)
 aws amplifygen3 integration delete --name my_database --yes
 ```
 
