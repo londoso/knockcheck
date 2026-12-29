@@ -2,31 +2,31 @@
 
 ## The problem
 
-Picture Marta, 74. She lives alone and waits for the internet man. This is a made-up case. A man knocks and says, "I am from your internet firm." She is home by herself and can not tell if it is true. To open the door feels risky. To send him off feels rude, and she may lose the fix. It is a small test, under stress, in so many homes, each day. She has no one to ask. She just has to guess, and a guess is a poor way to stay safe. I think she should be able to feel calm in her own home, and that is why I made this.
+Picture Marta, 74. She lives alone and is waiting for the internet technician. (Marta is a made-up example.) Someone knocks and says, "I am from your internet company." She is home by herself and cannot tell if that is true. Opening the door feels risky. Sending him away feels rude, and she may lose the repair. This small test, under stress, happens in so many homes every day. She has no one to ask, so she has to guess, and a guess is a poor way to stay safe. I believe she should feel calm in her own home. That is why I made this, and I hope it helps many families.
 
 ## The aha
 
-I want her to get an answer in a few secs, with no help from a soul.
+I want her to get a clear answer in a few seconds, without help from anyone, and without feeling rushed or silly for asking.
 
-So the firm gives each man a paper pass with a QR code. Marta points her phone at it. In about five seconds, the screen says "Valid". It shows his name, his firm, the time of the visit and his photo. She sees if the face is the same. Then she can open the door, or not.
+So the company gives each technician a printed card with a QR code. Marta points her phone at it. In about five seconds, the screen says "Valid". It shows his name, his company, the time of the visit and his photo. She checks that the face matches. Then she can decide, calmly, whether to open the door or not.
 
-She has no app to get. She has no account to make. She has no line to call. She can check the guest alone, in five seconds, at her own door. It is quick, and it is free for her to use. She does not need to be good with tech. If she can use a phone, she can use this.
+She has no app to install. She has no account to create. She has no phone line to wait on. She can check the visitor alone, at her own door, and it costs her nothing. She does not need to be good with technology, and she does not need to read a manual. If she can use a phone, she can use this.
 
-One more thing: the page shows only masked info, not his full data. If a code is bad, old or void, it just says "not valid".
+One more thing: the page shows only masked details, never his full data. If a code is wrong, expired or cancelled, the page simply says "not valid".
 
 ## A tip
 
-I built this on AWS Amplify Gen 2. The aws-amplify skill kept me on the current Amplify Gen 2 way. Else I might copy old code that does not fit the new tool. It saved me time, and it kept my work clean. I did not need to stop and hunt for the right way each time.
+I built this on AWS Amplify Gen 2. The aws-amplify skill kept me on the current Amplify Gen 2 approach. Without it, I might have copied old code that does not fit the new tool. It saved me time and kept my work tidy, because I did not have to stop and hunt for the right way each time.
 
 ## What I learned
 
-I would test the live public path early. That is the page a resident opens, so it must work best. Next time I would try it on a real phone on day one, not at the end, and fix what feels slow. A tool like this must work for a tired, scared person on the first try.
+I would test the live public page early. It is the page a resident opens at the door, so it has to work best. Next time I would try it on a real phone on day one, not at the end, and fix whatever feels slow. A tool like this must work on the first try for a tired, scared person.
 
-I also used Kiro Crew in Conductor mode. It is easy to add skills, and that made the work calm and fast. I could keep my focus on Marta, not on the tools. The whole app took about half of my monthly student credits.
+I also used Kiro Crew in Conductor mode. Adding skills is easy, and that made the work calm and fast. I could keep my focus on Marta instead of the tools. The whole app used about half of my monthly student credits.
 
 ## Cost
 
-This is the part I like best. About $0 a month at demo scale. It all fits in the free tier, so a small team can try it with no bill. That keeps the idea open to all.
+This is the part I like best, and it matters a lot to me. It costs about $0 a month at demo scale. Everything fits in the free tier, so a small team can try it without a bill. That keeps the idea open to everyone, even to people who have little to spend.
 
 ## Category
 
