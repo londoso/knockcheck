@@ -10,11 +10,11 @@ BASE="${BASE:-https://main.d3l0dt4q6w5bsz.amplifyapp.com}"
 W=video/build; mkdir -p "$W" logs
 rm -f "$W"/list.txt "$W"/*.webm "$W"/*.mp4 "$W"/*.aiff "$W"/*.wav "$W"/dur.json
 
-# 1. narration: one clip per line
+# 1. narration: one clip per line (10 lines = 10 scenes; scene length = clip length + 0.8 s)
 i=0
 while IFS= read -r line; do
   i=$((i+1))
-  say -v Daniel -r 105 -o "$W/n$i.aiff" "$line"
+  say -v "${VOICE:-Samantha}" -r "${RATE:-150}" -o "$W/n$i.aiff" "$line"
   "$FFMPEG" -hide_banner -loglevel error -y -i "$W/n$i.aiff" -ar 44100 -ac 1 "$W/n$i.wav"
 done < video/narration.txt
 N=$i
@@ -67,9 +67,11 @@ const scenes = [
       }
     }
   },
-  // 2 disclosure: live Home top
+  // 2 why it matters: live Home, scrolled to the hero card
+  async (page) => { await page.goto(BASE); await page.waitForTimeout(800); await pill(page, host); await page.evaluate(() => scrollTo(0, 220)); return async () => {} },
+  // 3 disclosure: live Home top
   async (page) => { await page.goto(BASE); await page.waitForTimeout(800); await pill(page, host); return async () => {} },
-  // 3 workers: real sign-in screen, then rendered Workers page (synthetic)
+  // 4 workers: real sign-in screen, then rendered Workers page (synthetic)
   async (page, d) => {
     await page.goto(`${BASE}/app`); await page.waitForTimeout(1500); await pill(page, `${host}/app`)
     return async () => {
@@ -94,7 +96,7 @@ const scenes = [
       })
     }
   },
-  // 4 visits + QR: rendered (synthetic)
+  // 5 visits + QR: rendered (synthetic)
   async (page) => {
     await page.goto(BASE); await page.waitForTimeout(800)
     await page.evaluate(([html]) => { document.getElementById('root').innerHTML = html }, [shell(`
@@ -124,11 +126,37 @@ const scenes = [
       }, [qr, `${BASE}/v/demo`])
     }
   },
-  // 5 scan: REAL live /v/demo (public example card)
+  // 6 door scan: REAL live /v/demo (public example card, masked fields only)
   async (page) => { await page.goto(`${BASE}/v/demo`); await page.waitForTimeout(1500); await pill(page, `${host}/v/…`); return async () => {} },
-  // 6 invalid: REAL live page with a bogus token
+  // 7 privacy: same live page, overlay on what it does not show
+  async (page) => {
+    await page.goto(`${BASE}/v/demo`); await page.waitForTimeout(1500)
+    await page.evaluate(() => {
+      const d = document.createElement('div'); d.textContent = 'Masked. No login. No app. Nothing about you collected.'
+      d.style.cssText = 'position:fixed;left:0;right:0;bottom:12%;text-align:center;font:700 28px system-ui;color:#fff;background:rgba(17,17,17,.88);padding:16px;z-index:99999'
+      document.body.appendChild(d)
+    })
+    return async () => {}
+  },
+  // 8 invalid: REAL live page with a bogus token
   async (page) => { await page.goto(`${BASE}/v/not-a-real-code`); await page.waitForTimeout(2500); await pill(page, `${host}/v/…`); return async () => {} },
-  // 7 close: live Home with the URL large
+  // 9 resident tips: rendered text cards using the app CSS
+  async (page, d) => {
+    await page.goto(BASE); await page.waitForTimeout(800)
+    await page.evaluate(() => {
+      document.getElementById('root').innerHTML = `<div style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:0 12%;background:#fff">
+        <h1 style="margin:0 0 6px">What the resident should do</h1>
+        ${['Scan the QR yourself.', 'Don\u2019t trust a printed name alone.', 'Not valid? Keep the door closed.'].map((t, i) => `<div class="card tip" style="opacity:0;transition:opacity .6s;font:600 30px system-ui;padding:22px 28px">${i + 1}. ${t}</div>`).join('')}</div>`
+    })
+    return async () => {
+      const cards = await page.$$('.tip')
+      for (let i = 0; i < cards.length; i++) {
+        await sleep(d * 1000 * 0.18)
+        await cards[i].evaluate((e) => { e.style.opacity = 1 })
+      }
+    }
+  },
+  // 10 close: live Home with the URL large
   async (page) => {
     await page.goto(BASE); await page.waitForTimeout(800)
     await page.evaluate((h) => {
