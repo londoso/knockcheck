@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds video/knockcheck-demo.mp4 from video/narration.txt (one line per scene).
-# Voice: Piper neural TTS (en_GB-cori-high, public domain) by default; set VOICE=<macOS voice>
+# Voice: Piper neural TTS (en_US-hfc_male-medium, CC BY-NC-SA 4.0: see docs/video-script.md credit) by default; set VOICE=<macOS voice>
 # (e.g. VOICE=Samantha) to use `say` instead. Piper needs a python 3.11 venv:
 #   python3.11 -m venv /tmp/pv/venv && /tmp/pv/venv/bin/pip install piper-tts   (override: PIPER_PY)
 # Model downloads once from the public rhasspy/piper-voices repo (no key, no account).
@@ -18,11 +18,12 @@ rm -f "$W"/list.txt "$W"/*.webm "$W"/*.mp4 "$W"/*.aiff "$W"/*.wav "$W"/dur.json
 # 0.15 s fade in and out on every clip (no clicks at the joins); the areverse pair fades the tail.
 FADE="volume=-3dB,afade=t=in:d=0.15,areverse,afade=t=in:d=0.15,areverse"  # -3 dB: Piper peaks at 0 dBFS
 PIPER_PY="${PIPER_PY:-/tmp/pv/venv/bin/python}"
-PIPER_MODEL="${PIPER_MODEL:-en_GB-cori-high}"
+PIPER_MODEL="${PIPER_MODEL:-en_US-hfc_male-medium}"
+PIPER_PATH="${PIPER_PATH:-en/en_US/hfc_male/medium}"  # path inside rhasspy/piper-voices
 M=video/build/models; mkdir -p "$M"
 if [ -z "${VOICE:-}" ]; then
   if [ ! -f "$M/$PIPER_MODEL.onnx" ]; then
-    U="https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_GB/cori/high/$PIPER_MODEL"
+    U="https://huggingface.co/rhasspy/piper-voices/resolve/main/$PIPER_PATH/$PIPER_MODEL"
     curl -fL -o "$M/$PIPER_MODEL.onnx" "$U.onnx"; curl -fL -o "$M/$PIPER_MODEL.onnx.json" "$U.onnx.json"
   fi
 fi
@@ -33,7 +34,7 @@ while IFS= read -r line; do
     say -v "$VOICE" -r "${RATE:-150}" -o "$W/n$i.aiff" "$line"
     "$FFMPEG" -hide_banner -loglevel error -y -i "$W/n$i.aiff" -af "$FADE" -ar 44100 -ac 1 "$W/n$i.wav"
   else
-    printf '%s' "$line" | "$PIPER_PY" -m piper -m "$M/$PIPER_MODEL.onnx" --length-scale "${LENGTH_SCALE:-1.3}" -f "$W/n$i.raw.wav" >/dev/null 2>&1
+    printf '%s' "$line" | "$PIPER_PY" -m piper -m "$M/$PIPER_MODEL.onnx" --length-scale "${LENGTH_SCALE:-1.2}" -f "$W/n$i.raw.wav" >/dev/null 2>&1
     "$FFMPEG" -hide_banner -loglevel error -y -i "$W/n$i.raw.wav" -af "$FADE" -ar 44100 -ac 1 "$W/n$i.wav"
   fi
 done < video/narration.txt
@@ -65,7 +66,7 @@ const qr = await QRCode.toDataURL(`${BASE}/v/demo`, { width: 360, margin: 1 })
 const pill = (page, text) => page.evaluate((t) => {
   const d = document.createElement('div')
   d.textContent = t
-  d.style.cssText = 'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#111;color:#fff;font:600 15px system-ui;padding:7px 16px;border-radius:99px;z-index:99999;opacity:.9'
+  d.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;font:600 22px system-ui;padding:10px 24px;border-radius:99px;z-index:99999;opacity:.9'
   document.body.appendChild(d)
 }, text)
 
@@ -153,7 +154,7 @@ const scenes = [
     await page.goto(`${BASE}/v/demo`); await page.waitForTimeout(1500)
     await page.evaluate(() => {
       const d = document.createElement('div'); d.textContent = 'Masked. No login. No app. Nothing about you collected.'
-      d.style.cssText = 'position:fixed;left:0;right:0;bottom:12%;text-align:center;font:700 28px system-ui;color:#fff;background:rgba(17,17,17,.88);padding:16px;z-index:99999'
+      d.style.cssText = 'position:fixed;left:0;right:0;bottom:12%;text-align:center;font:700 40px system-ui;color:#fff;background:rgba(17,17,17,.88);padding:24px;z-index:99999'
       document.body.appendChild(d)
     })
     return async () => {}
@@ -166,7 +167,7 @@ const scenes = [
     await page.evaluate(() => {
       document.getElementById('root').innerHTML = `<div style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:0 12%;background:#fff">
         <h1 style="margin:0 0 6px">What the resident should do</h1>
-        ${['Scan the QR yourself.', 'Don\u2019t trust a printed name alone.', 'Not valid? Keep the door closed.'].map((t, i) => `<div class="card tip" style="opacity:0;transition:opacity .6s;font:600 30px system-ui;padding:22px 28px">${i + 1}. ${t}</div>`).join('')}</div>`
+        ${['Scan the QR yourself.', 'Don\u2019t trust a printed name alone.', 'Not valid? Keep the door closed.'].map((t, i) => `<div class="card tip" style="opacity:0;transition:opacity .6s;font:600 40px system-ui;padding:28px 36px">${i + 1}. ${t}</div>`).join('')}</div>`
     })
     return async () => {
       const cards = await page.$$('.tip')
@@ -181,7 +182,7 @@ const scenes = [
     await page.goto(BASE); await page.waitForTimeout(800)
     await page.evaluate((h) => {
       const d = document.createElement('div'); d.textContent = h
-      d.style.cssText = 'position:fixed;inset:auto 0 12% 0;text-align:center;font:700 34px system-ui;color:#fff;background:rgba(17,17,17,.88);padding:18px;z-index:99999'
+      d.style.cssText = 'position:fixed;inset:auto 0 12% 0;text-align:center;font:700 48px system-ui;color:#fff;background:rgba(17,17,17,.88);padding:26px;z-index:99999'
       document.body.appendChild(d)
     }, host)
     return async () => {}
@@ -191,7 +192,7 @@ const scenes = [
 const browser = await chromium.launch()
 const offs = []
 for (let i = 0; i < scenes.length; i++) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, recordVideo: { dir: OUT, size: { width: 1280, height: 720 } } })
+  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1, recordVideo: { dir: OUT, size: { width: 1920, height: 1080 } } })
   const page = await ctx.newPage()
   const c0 = Date.now()
   const act = await scenes[i](page, D[i])
@@ -214,8 +215,8 @@ for k in $(seq 1 $N); do
   d=$(node -e "console.log(require('./$W/dur.json')[$k-1])")
   o=$(node -e "console.log(require('./$W/offs.json')[$k-1])")
   "$FFMPEG" -hide_banner -loglevel error -y -ss "$o" -i "$W/s$k.webm" -i "$W/n$k.wav" \
-    -filter_complex "[0:v]fps=30,scale=1280:720,tpad=stop_mode=clone:stop_duration=3,format=yuv420p[v];[1:a]apad[a]" \
-    -map "[v]" -map "[a]" -t "$d" -c:v libx264 -preset fast -crf 23 -c:a aac -b:a 128k -ar 44100 "$W/c$k.mp4"
+    -filter_complex "[0:v]fps=30,scale=1920:1080,tpad=stop_mode=clone:stop_duration=3,format=yuv420p[v];[1:a]apad[a]" \
+    -map "[v]" -map "[a]" -t "$d" -c:v libx264 -preset fast -crf 21 -c:a aac -b:a 128k -ar 44100 "$W/c$k.mp4"
   echo "file 'c$k.mp4'" >> "$W/list.txt"
 done
 "$FFMPEG" -hide_banner -loglevel error -y -f concat -safe 0 -i "$W/list.txt" -c copy -movflags +faststart video/knockcheck-demo.mp4

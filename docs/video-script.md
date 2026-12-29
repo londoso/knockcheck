@@ -111,3 +111,16 @@ printed name alone." "Not valid? Keep the door closed."
 - Resident tip cards on screen
 - Spoken competition disclosure is in the audio
 - Description starts with `#AWSAmplifyCompetition`
+
+---
+
+## Video description (paste)
+
+Line 1 must be `#AWSAmplifyCompetition`. Then paste this credit line (keep it):
+
+```
+#AWSAmplifyCompetition
+Voice: Piper (rhasspy/piper-voices) model en_US-hfc_male-medium. Dataset: Hi-Fi Captain, https://ast-astrec.nict.go.jp/en/release/hi-fi-captain/ . License: CC BY-NC-SA 4.0, https://creativecommons.org/licenses/by-nc-sa/4.0/deed.en
+```
+
+The MODEL_CARD lists only the dataset URL and the license URL (no other credit text). The voice is non-commercial and share-alike: fine for a contest video, not for a paid product. See `logs/video-check.md`.
