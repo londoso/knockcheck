@@ -396,7 +396,7 @@ Delete is refused while the integration is connected, so disconnect it from each
 
 ```bash
 aws amplifygen3 integration disconnect --name my_storage -e <env>   # once per connected environment
-aws amplifygen3 integration delete --name my_storage --yes   # add --yes only after the owner's explicit approval in chat; it skips the prompt
+aws amplifygen3 integration delete --name my_storage --yes   # --yes skips the confirmation prompt; required in non-interactive shells
 ```
 
 Deleting the integration leaves the bucket and its objects in place. Empty and delete the bucket only on the user's explicit request, after confirming with them: it permanently deletes every object in it.

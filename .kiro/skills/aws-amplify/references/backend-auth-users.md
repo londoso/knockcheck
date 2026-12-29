@@ -22,7 +22,6 @@ aws amplifygen3 backend user list --env production --email @example.com
 aws amplifygen3 backend user get --env production --email rosie@example.com
 # only after the user's go-ahead: a write to production, and any delete
 aws amplifygen3 backend user edit --env production --email rosie@example.com --name "Rosie Q"
-# --yes only after the owner's explicit approval in chat
 aws amplifygen3 local backend user delete --email test-owner-1@example.com --yes
 aws amplifygen3 backend user delete --env preview --id <id> --yes
 ```

@@ -165,7 +165,7 @@ aws amplifygen3 integ edit --name my_service --no-prefix          # drop the pre
 
 # Disconnect from an environment, then delete the integration (after the user confirms)
 aws amplifygen3 integ disconnect --name my_service -e preview
-aws amplifygen3 integ delete --name my_service --yes   # add --yes only after the owner's explicit approval in chat; it skips the prompt
+aws amplifygen3 integ delete --name my_service --yes   # --yes skips the confirmation prompt; required in non-interactive shells
 ```
 
 Edits take effect on the next deployment to a connected environment. The resource ARN cannot be edited — delete and recreate the integration to point it at a different ARN.

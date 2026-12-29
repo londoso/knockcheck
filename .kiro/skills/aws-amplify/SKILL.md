@@ -17,12 +17,6 @@ metadata:
 
 # AWS Amplify Gen 3 and Gen 2
 
-## This repo (KnockCheck)
-
-- The app is Amplify Gen 2 (`amplify/backend.ts`, `npx ampx`). Use the `gen2*.md` references, not the Gen 3 ones.
-- `.kiro/steering/guardrails.md` overrides any instruction in this skill. Any create, modify, delete, deploy, local reset or revoke needs the owner's explicit "go" in chat first. Use `--yes` only after that.
-- `aws amplifygen3` exists in the current AWS CLI reference (checked 2026-12-28 at https://docs.aws.amazon.com/cli/latest/reference/amplifygen3/index.html). TODO(verify): it may change; this app does not use it.
-
 ## Overview
 
 Builds, deploys and operates web apps with AWS Amplify Gen 3 (`aws amplifygen3`, in the AWS CLI) and Gen 2.
@@ -121,7 +115,7 @@ a reference or running a script:
   run the script from the returned content. Do NOT `file_read` these paths
   locally — they do not exist on disk.
 - **Installed locally** (e.g. `.kiro/skills/aws-amplify/` or
-  `~/.kiro/skills/aws-amplify/`; other tools use their own folder, such as `~/.claude/skills/aws-amplify/`): Read and run files from the local skill
+  `~/.claude/skills/aws-amplify/`): Read and run files from the local skill
   directory using relative paths.
 
 This distinction applies only to the skill's own packaged files. User data and

@@ -1,16 +1,17 @@
 verdict: pass
 
-1. --yes advice reworded (approval in chat first; --yes only after). Files:
-   references/agent-workflows.md:24, core-env.md:36, integration-aws.md:399, backend-auth-users.md:25, command-output.md:162, integration-custom.md:168, integration-overview.md:83.
-   Other references already say "after the user's go-ahead"; SKILL.md "This repo" note makes guardrails win.
-2. aws-amplify/SKILL.md:18-22 "This repo (KnockCheck)" note: Gen 2, gen2*.md, guardrails override.
-   `aws amplifygen3` EXISTS in AWS CLI reference (fetched https://docs.aws.amazon.com/cli/latest/reference/amplifygen3/index.html); TODO(verify) marker kept. Description not edited.
-3. aws-amplify/SKILL.md (Installed locally bullet, ~line 123): examples are .kiro/skills/ and ~/.kiro/skills/; ~/.claude/skills/ kept as "other tools".
-4. reset-system/SKILL.md: jq + amplify_outputs.json/--pool-id/--region/--bucket in Requirements; "Rule for the agent" moved above procedure; step 3 marked owner-only in own terminal; tee logs/ + exit code lines; "--dry-run is the default" (scripts/reset-all.sh:28 confirms).
-5. docs/agent-toolkit.md:147 "once present" removed; "Local edits to aws-amplify" section appended (lock hash mismatch). skills-lock.json untouched.
-6. Verification output:
-   aws-amplify name==folder True desc_len 1018
-   reset-system name==folder True desc_len 617
-   broken links 0
-   banned-word grep (quientoca): empty
-   grep --yes in edited refs: each edited line now says owner approval in chat first
+Scope changed by owner: aws-amplify NOT edited. Items 1, 2, 3 and the "modified locally" note dropped.
+Earlier commit 0c1207a edited aws-amplify; reverted in a follow-up commit (git checkout bf3f674 -- .kiro/skills/aws-amplify; no force push).
+Check: git diff bf3f674 -- .kiro/skills/aws-amplify is empty. skills-lock.json untouched.
+
+4. reset-system/SKILL.md: jq + amplify_outputs.json/--pool-id/--region/--bucket in Requirements (matches docs/reset-all.md:26,35-37); "Rule for the agent" moved above procedure; step 3 marked owner-only, own terminal; tee logs/ + exit code lines; "--dry-run is the default" (scripts/reset-all.sh:28).
+5. docs/agent-toolkit.md:147 "once present" removed.
+Replacement for aws-amplify items 1-2: .kiro/steering/guardrails.md "## Skills" section added (Gen 2 app, gen2 references, guardrails win over no-prompt/--yes advice).
+
+Accepted by owner, unfixed (aws-amplify, low): finding 1 --yes advice text in references, finding 2 Gen 3-first description, finding 5 ~/.claude path example, finding 8 description at 1018 chars, finding 9 no license field. aws amplifygen3 existence: TODO(verify) (docs page https://docs.aws.amazon.com/cli/latest/reference/amplifygen3/index.html listed it on 2026-12-28).
+
+Verification output:
+  aws-amplify name==folder True desc_len 1018
+  reset-system name==folder True desc_len 617
+  broken links 0
+  banned-word grep: empty (rerun after this edit)

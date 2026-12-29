@@ -146,11 +146,3 @@ minimum of 20 task-hours per scan. Its four skills were removed from
 `.kiro/skills/`. Security scanning is done with free tools (see
 `docs/security-scan.md`). The old install log,
 `docs/logs/security-agent-install.log`, is kept as history.
-
-## Local edits to `aws-amplify`
-
-The `aws-amplify` skill was modified locally: a "This repo" note (guardrails
-override, Gen 2 app, `aws amplifygen3` check), reworded `--yes` advice so
-approval in chat comes first, and a Kiro path example. So the
-`computedHash` in `skills-lock.json` will not match upstream. The lock file was
-not edited.

@@ -36,3 +36,6 @@ KnockCheck is an AWS Amplify Gen 2 app, a hackathon entry in `#daily-life-enhanc
 - Never name the reference app this project was inspired by, in any file. The owner's banned-word grep (run it from chat context) must return nothing.
 - Skills live in `.kiro/skills`. The one exception is the `aws-amplify` install proof described in `docs/agent-toolkit.md`.
 - Do not restart the Kiro Crew gateway. Offer the command and let me run it.
+
+## Skills
+- aws-amplify skill: this app is Amplify Gen 2 (`amplify/backend.ts`, `npx ampx`), use the gen2 references. Where the skill says to run commands without a prompt or add `--yes`, these guardrails win: AWS create/modify/delete needs my explicit go.

@@ -33,7 +33,7 @@ aws amplifygen3 env edit --role-arn arn:aws:iam::123456789012:role/MyRole --env 
 # Turn skew protection off (enable turns it back on)
 aws amplifygen3 env edit --skew-protection disable --env qa
 
-# Delete a non-built-in environment (only after the owner's explicit approval in chat; add --yes only after that)
+# Delete a non-built-in environment (after the user confirms)
 aws amplifygen3 env delete --env staging --yes
 ```
 
