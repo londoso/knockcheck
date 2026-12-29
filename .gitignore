@@ -30,3 +30,7 @@ amplifyconfiguration*
 
 # cdk synth output (local synth proof only; never committed)
 cdk.out
+
+# demo video build output
+video/*.mp4
+video/build/

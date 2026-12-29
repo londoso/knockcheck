@@ -1,0 +1,7 @@
+Someone knocks and says, "I'm from your internet company." You're home, and you have no way to know if that's true. Do you open the door, or not? It's a small decision we all make under pressure, and impersonation at the doorstep is a real risk.
+This is KnockCheck, built for the AWS Amplify your Ideas Competition. It answers that everyday question in seconds, with no app and no sign-in.
+A home-service company signs in and registers its field team. Each worker has a name and a photo on file, kept private.
+Behind the scenes, the company schedules the visit, and that is how the code reaches your door. KnockCheck mints a one-time code and shows it as a QR, valid for 24 hours. Only the hash of the token is ever stored, never the token itself.
+At the door, the worker shows the QR and you scan it with your phone. In seconds the page shows exactly what you need: who the worker is, which company sent them, when the visit was booked, and their photo, stamped Valid. No login, no app, and nothing about you is collected. Now you can open the door calmly.
+If the code is wrong, expired, or cancelled, every case shows the same generic "Not valid" message, so no one can probe which codes exist. The message is plain: if the code is not valid, don't open the door.
+KnockCheck. Confirm who is knocking before you open the door. Built on AWS Amplify.
