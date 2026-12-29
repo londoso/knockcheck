@@ -1,6 +1,6 @@
 # Security scan (free local tools)
 
-Date: 2026-12-28. Repo: `main`. The paid AWS Security Agent scan was dropped for cost and never started.
+Date: 2026-12-28. Scan 2: 2026-12-28 (gitleaks added; npm audit and semgrep re-run, same counts). Repo: `main`. The paid AWS Security Agent scan was dropped for cost and never started.
 
 ## Tools
 
@@ -9,9 +9,8 @@ Date: 2026-12-28. Repo: `main`. The paid AWS Security Agent scan was dropped for
 | npm audit | npm 11.19.0 | all deps, and `--omit=dev` |
 | semgrep | 1.190.0 | `p/typescript`, `p/react`, `p/secrets` on `src`, `amplify`, `scripts`, `index.html` (42 files, 110 rules, metrics off) |
 | detect-secrets | 1.5.0 | all tracked files except `.kiro/skills` |
+| gitleaks | 8.30.1 | working tree (`gitleaks dir`, 74.8 MB incl. ignored build dirs) and git history (`gitleaks git`, 73 commits), `--redact` |
 | git history regex | git | 77 commits, key patterns (cloud keys, private keys, GitHub/Slack tokens) |
-
-gitleaks was not available in the sandbox. `brew install gitleaks` would add it.
 
 ## Counts
 
@@ -42,7 +41,10 @@ Not run: `npm audit fix --force` (would downgrade Amplify). Nothing was changed 
 
 - semgrep: 0 findings.
 - detect-secrets: 2 hits, both `skills-lock.json:4-5`. They are git commit and content hashes, not secrets (false positives).
-- Git history: no key patterns. No `.env`, `amplify_outputs.json` or `.pem` file was ever committed.
+- gitleaks history: 2 hits, both false positives. They are the doc example `--user "local:local"` in two `aws-amplify` skill reference files (commit `6f831f5`, line 43 and line 8).
+- gitleaks working tree: 282 hits, 0 real secrets. 2 are the same `local:local` doc examples in tracked `.kiro/skills`. The other 280 are in gitignored, untracked paths: `.amplify` (179) and `cdk.out` (96) build output, `dist` bundle (2), `amplify_outputs.json` (1, the public Amplify client config and AppSync API key, gitignored), `logs/` (2, detect-secrets hash output). All `generic-api-key` entropy matches on generated files. None is committed.
+- Real secret found: no. Note: the public QR API key ships in the browser bundle by design and is limited to masked fields.
+- Git history regex: no key patterns. No `.env`, `amplify_outputs.json` or `.pem` file was ever committed.
 - No `.security-agent/` directory exists, and none is tracked.
 
 ## AWS cleanup (us-east-1)

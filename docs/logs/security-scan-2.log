@@ -1,0 +1,13 @@
+verdict: pass
+date: 2026-12-28
+note: Scan 2. No AWS commands run. All tools ran. Full reports in gitignored logs/ (gitleaks run with --redact).
+
+gitleaks version                                   : 8.30.1
+gitleaks dir . --redact --no-banner                : exit 1  282 hits (tree), 0 real
+  breakdown: .amplify 179, cdk.out 96 (gitignored build output), dist 2, amplify_outputs.json 1, logs/ 2 (all gitignored), .kiro/skills 2 (doc example local:local, false positive)
+gitleaks git . --redact --no-banner (73 commits)   : exit 1  2 hits (history), 0 real (doc example local:local, commit 6f831f5)
+npm audit --json                                   : exit 1  critical 4, high 41, moderate 11, low 0, total 56 (dev toolchain, unchanged)
+npm audit --omit=dev --json                        : exit 0  0 vulnerabilities
+semgrep 1.190.0 scan --config p/typescript --config p/react --config p/secrets --metrics=off (src amplify scripts index.html) : exit 0  0 findings, 0 errors, 42 files
+real secret found: no
+npm audit fix: not run. App code: unchanged.
