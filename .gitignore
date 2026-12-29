@@ -34,3 +34,4 @@ cdk.out
 # demo video build output
 video/*.mp4
 video/build/
+video/samples/
