@@ -93,4 +93,4 @@ that carry this reassurance to the door.
 
 - Live app: https://main.d3l0dt4q6w5bsz.amplifyapp.com
 - Code repository: https://github.com/londoso/knockcheck
-- Demo video: <DEMO VIDEO URL>
+- Demo video: https://youtu.be/gGoO-7Xwtvc

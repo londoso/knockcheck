@@ -2,6 +2,8 @@
 
 Who's at my door? Know before you open it.
 
+Demo video: https://youtu.be/gGoO-7Xwtvc
+
 Someone knocks and says "I'm from your internet company." You are home, and you
 have no way to tell if that is true. KnockCheck answers that everyday question in
 seconds. The worker shows a voucher with a QR code; you scan it with your phone
