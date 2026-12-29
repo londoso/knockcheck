@@ -44,6 +44,23 @@ AppSync and Amazon DynamoDB for data, Amazon S3 for worker photos, and two AWS
 Lambda functions for the token-minting mutation and the public validate query.
 The frontend is React and Vite, deployed to AWS Amplify Hosting.
 
+Here is the whole thing on one page: my staff flow on top, and the resident's public check below it.
+
+```mermaid
+flowchart LR
+  Staff["Staff browser"] -->|"1 sign in"| Cog["Cognito groups"]
+  Staff -->|"2 schedule visit"| FE["React + Vite on Amplify Hosting"]
+  FE --> API["AppSync GraphQL API"]
+  API -->|"user pool auth"| Fn["Staff Lambdas"]
+  API -->|"API key, query only"| Val["validateVisit Lambda"]
+  Fn --> DB[("DynamoDB: Account, Worker, Visit")]
+  Val --> DB
+  Fn --> S3[("S3: photos, logos")]
+  Val -->|"presigned photo URL"| S3
+  Res["Resident phone"] -->|"3 scan QR, masked result"| Val
+  Fn -->|"4 voucher with QR"| Staff
+```
+
 ## A tip that helped
 
 The AWS Agent Toolkit's `aws-amplify` skill carried my whole build. It is a

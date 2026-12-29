@@ -36,6 +36,23 @@ whether to open.
 
 ## Architecture
 
+Staff sign in, schedule a visit and print a voucher with a QR. A resident scans the QR and gets a masked result.
+
+```mermaid
+flowchart LR
+  Staff["Staff browser"] -->|"1 sign in"| Cog["Cognito groups"]
+  Staff -->|"2 schedule visit"| FE["React + Vite on Amplify Hosting"]
+  FE --> API["AppSync GraphQL API"]
+  API -->|"user pool auth"| Fn["Staff Lambdas"]
+  API -->|"API key, query only"| Val["validateVisit Lambda"]
+  Fn --> DB[("DynamoDB: Account, Worker, Visit")]
+  Val --> DB
+  Fn --> S3[("S3: photos, logos")]
+  Val -->|"presigned photo URL"| S3
+  Res["Resident phone"] -->|"3 scan QR, masked result"| Val
+  Fn -->|"4 voucher with QR"| Staff
+```
+
 AWS Amplify Gen 2, all defined in TypeScript under `amplify/`:
 
 - **Auth** (`amplify/auth/resource.ts`) — Amazon Cognito, email sign-in, with
