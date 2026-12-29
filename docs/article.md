@@ -65,6 +65,11 @@ earlier, not just the local build. We would also move the frontend to a
 Git-connected Amplify pipeline from the start, so the live app has a durable,
 rebuildable deployment rather than a one-off upload.
 
+We also used Kiro Crew for this project, and it was very easy to add new skills
+directly from Kiro's own agents. We built the whole app in Kiro Crew's "Conductor"
+mode, which in our view helped with credit use. The whole app took about half of
+the monthly credits of our student subscription.
+
 ## Cost of running
 
 At demo scale KnockCheck runs within AWS free-tier limits, effectively about
