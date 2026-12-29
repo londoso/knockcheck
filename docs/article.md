@@ -24,7 +24,7 @@ company is the means; the resident at the door is who the app is really for.
 
 ## The "aha" moment
 
-The aha was how little the person at the door has to do. Here is a made-up
+My aha was how little the person at the door has to do. Here is a made-up
 example. Marta, 74, lives alone. A man in a blue jacket knocks and says he is
 from her internet company. Before, she would have stood behind the door and
 guessed. Now he holds up his voucher. She points her phone at the QR code. Five
@@ -39,36 +39,36 @@ gets the same "not valid" answer.
 
 ## How it was built
 
-The app is built on AWS Amplify Gen 2: Amazon Cognito for staff sign-in, AWS
+I built the app on AWS Amplify Gen 2: Amazon Cognito for staff sign-in, AWS
 AppSync and Amazon DynamoDB for data, Amazon S3 for worker photos, and two AWS
 Lambda functions for the token-minting mutation and the public validate query.
 The frontend is React and Vite, deployed to AWS Amplify Hosting.
 
 ## A tip that helped
 
-The AWS Agent Toolkit's `aws-amplify` skill carried the whole build. It is a
+The AWS Agent Toolkit's `aws-amplify` skill carried my whole build. It is a
 curated library of Amplify Gen 2 references that an AI coding agent reads on
-demand. We used its scaffolding guide to lay out the project, its data-schema and
+demand. I used its scaffolding guide to lay out the project, its data-schema and
 functions guides to model the custom query and mutation correctly, and its
 hosting guide to deploy. The install and usage are documented in
 `docs/agent-toolkit.md` and `docs/build-proof.md`. If you are building on Amplify
 with an agent, install this skill first; it keeps you on the current Gen 2 API
 instead of outdated patterns.
 
-## What we learned, and what we would do differently
+## What I learned, and what I would do differently
 
-The sharpest lesson was that type-checking and synthesis passing does not mean the
+The sharpest lesson I learned was that type-checking and synthesis passing does not mean the
 runtime works. The public query failed on its first live call because a read grant
 on the Amplify-managed table did not cover its secondary index; only a real
-request surfaced it. Next time we would test the deployed public path end to end
-earlier, not just the local build. We would also move the frontend to a
+request surfaced it. Next time I would test the deployed public path end to end
+earlier, not just the local build. I would also move the frontend to a
 Git-connected Amplify pipeline from the start, so the live app has a durable,
 rebuildable deployment rather than a one-off upload.
 
-We also used Kiro Crew for this project, and it was very easy to add new skills
-directly from Kiro's own agents. We built the whole app in Kiro Crew's "Conductor"
-mode, which in our view helped with credit use. The whole app took about half of
-the monthly credits of our student subscription.
+I also used Kiro Crew for this project, and it was very easy to add new skills
+directly from Kiro's own agents. I built the whole app in Kiro Crew's "Conductor"
+mode, which in my view helped with credit use. The whole app took about half of
+the monthly credits of my student subscription.
 
 ## Cost of running
 
