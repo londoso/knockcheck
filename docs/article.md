@@ -20,7 +20,7 @@ The project is built on AWS Amplify Gen 2. The aws-amplify skill kept the build 
 
 ## What I learned and what I would do differently
 
-I learned how to join Amplify Gen 2 with traditional AWS services such as DynamoDB and Cognito. I also learned how to take an idea from the first sketch to a working app using Kiro. Next time, I would test the public page on a real phone on day one.
+I learned how to join Amplify Gen 2 with traditional AWS services such as DynamoDB and Cognito. I also learned how to take an idea from the first sketch to a working app using Kiro. I would have liked to test the app with a real company, to adjust it to its main pain points and user experience. I did run tests with fictitious companies and workers.
 
 I also used Kiro Crew in Conductor mode. Adding skills was easy, and that made my work calm and fast. It kept my focus on Marta instead of the tools. The whole app used about half of my monthly student credits.
 
