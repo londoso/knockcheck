@@ -18,11 +18,11 @@ One more point: the page shows only masked details, never the visitor's full dat
 
 The project is built on AWS Amplify Gen 2. The aws-amplify skill kept the build on the current Amplify Gen 2 approach. Without it, the author might have copied old code that does not fit the new tool. The skill saved time and kept the work tidy, because the build did not have to stop and search for the right way each time.
 
-## What the author learned and would do differently
+## What I learned and what I would do differently
 
-The author learned how to join Amplify Gen 2 with traditional AWS services such as DynamoDB and Cognito. The author also learned how to take an idea from the first sketch to a working app using Kiro. Next time, the author would test the public page on a real phone on day one.
+I learned how to join Amplify Gen 2 with traditional AWS services such as DynamoDB and Cognito. I also learned how to take an idea from the first sketch to a working app using Kiro. Next time, I would test the public page on a real phone on day one.
 
-The project also used Kiro Crew in Conductor mode. Adding skills is easy, and that made the work calm and fast. It kept the focus on Marta instead of the tools. The whole app used about half of the author's monthly student credits.
+I also used Kiro Crew in Conductor mode. Adding skills was easy, and that made my work calm and fast. It kept my focus on Marta instead of the tools. The whole app used about half of my monthly student credits.
 
 ## Cost
 
