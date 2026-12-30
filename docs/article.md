@@ -6,11 +6,11 @@ A company gives each visit a voucher with a QR code. The resident scans it with 
 
 ## The problem
 
-Consider Marta, 74, who lives alone. (Marta is a fictional example.) Someone knocks and says, "I am from your internet company." She cannot tell if that is true. Opening the door feels risky. To send him off feels rude. She has no one to ask, and she may lose the repair if she says no.
+Consider Marta, 74, who lives alone. (Marta is a fictional example.) Someone knocks and says, "I am from your internet company." She cannot tell if that is true. Opening feels risky. Sending him off feels rude. She has no one to ask, and she may lose the repair if she says no.
 
 ## The aha
 
-Trust should come from verification, not only from a visitor's claim. Marta points her phone at the card. In about five seconds the screen says "Valid" and shows the technician's name, company, visit time and photo. She checks that the face is his, then she is free to say yes or no.
+Trust should come from verification, not only from a visitor's claim. Marta points her phone at the card. In about five seconds the screen says "Valid" and shows the technician's name, company, visit time and photo. She checks that the face is his, then she can say yes or no.
 
 She needs no app, no account and no phone call. It costs her nothing. If a code is wrong, expired or cancelled, it only shows "not valid".
 
@@ -18,7 +18,7 @@ The public result shows only a few display fields. The client name and address a
 
 ## A tip
 
-For builders: design the public validation path first. Ask what a stranger with a phone needs to see, and expose only that. Make every failure look the same, so nobody can guess codes. The aws-amplify skill kept this work on the current Amplify Gen 2 approach, not old code.
+For builders: design the public validation path first. Ask what a stranger with a phone needs to see, and expose only that. Make every failure look the same, so codes cannot be guessed. The aws-amplify skill kept it on current Amplify Gen 2.
 
 ## What I learned
 
@@ -39,7 +39,7 @@ I tested with fictional companies and workers. Next time I would prefer to test 
 
 These are us-east-1 list-price estimates before credits and free-tier effects, with one SES email per visit. The first three use Amplify Basic; 1,000,000 needs Pro Plus.
 
-A custom domain matters because it makes the app look official and gives residents more trust at the door. Domain registration and DNS cost extra, separately from this table, and vary by domain and provider.
+A custom domain matters because it makes the app look official and gives residents more trust at the door. A familiar address helps a resident confirm the page belongs to the expected service, not to a copy. They can also match it to the address on the card, so a fake site is easy to spot. Domain registration and DNS cost extra, apart from the table, and vary by domain and provider.
 
 ## Category
 
