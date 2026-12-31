@@ -34,12 +34,10 @@ The current demo costs $0 per month. Its present usage fits within the eligible 
 
 The table shows growth scenarios, not the current bill. Costs may rise with use.
 
-| Visits/month | Estimated AWS cost/month |
-|---|---|
-| 1,000 | about $0.20 |
-| 10,000 | about $1.50 |
-| 100,000 | about $14 |
-| 1,000,000 | about $190 |
+1,000 visits: about $0.20
+10,000 visits: about $1.50
+100,000 visits: about $14
+1,000,000 visits: about $190
 
 These are us-east-1 list prices, before credits and any free tier, with one SES email per visit. The first three use Amplify Basic; 1,000,000 needs Pro Plus.
 
@@ -53,6 +51,6 @@ It fits daily life: a visit at the door is a common event, and to feel safe at h
 
 ## Links
 
-- [Live app](https://main.d3l0dt4q6w5bsz.amplifyapp.com)
-- [Source repository](https://github.com/londoso/knockcheck)
-- [Demo video on YouTube](https://youtu.be/gGoO-7Xwtvc)
+[Live app](https://main.d3l0dt4q6w5bsz.amplifyapp.com)
+[Source repository](https://github.com/londoso/knockcheck)
+[Demo video on YouTube](https://youtu.be/gGoO-7Xwtvc)
