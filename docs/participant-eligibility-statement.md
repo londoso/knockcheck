@@ -13,11 +13,13 @@ Sources:
 
 | Topic | What the rule says | Source |
 |---|---|---|
-| Age | "Participants must be at least 18 years of age and have a builder.aws.com profile to be eligible." | Rules.md, ELIGIBILITY; hackathon page, "Who can enter" |
+| Age | "Participants must be at least 18 years of age and have a builder.aws.com profile to be eligible to participate in the Competition." | Rules.md, ELIGIBILITY |
+| Age (live page) | Paraphrase: the page's "Who can enter" section says builders 18 or older with a builder.aws.com profile. | Hackathon page, "Who can enter" |
 | Country | The rule excludes "individuals living in" a list of countries and regions. The wording is about where a person lives, not nationality. | Rules.md, ELIGIBILITY |
-| Amazon link | "Amazon, employees of Amazon and its subsidiaries and affiliates (including AWS), and their immediate family members and members of their households are not eligible." | Rules.md, ELIGIBILITY |
+| Amazon link | "Amazon, employees of Amazon and its subsidiaries and affiliates (including AWS), and their immediate family members and members of their households are not eligible to participate." | Rules.md, ELIGIBILITY |
 | One entry | "Limit one entry per person or team." | Rules.md, ELIGIBILITY |
-| Original work | "Create an original application that has not been previously published." | Rules.md, SUBMISSION REQUIREMENTS; hackathon page, "Original work" |
+| Original work | "Create an original application that has not been previously published." | Rules.md, SUBMISSION REQUIREMENTS |
+| Original work (live page) | Paraphrase: the page's "Original work" item asks for an app that has not been published before. | Hackathon page, "Original work" |
 | Verification | Self-reported information may be checked against public profiles. Finalists may be asked for a third-party verifiable source. Misrepresentation can lead to disqualification. | Rules.md, ELIGIBILITY VERIFICATION |
 
 ## Nationality and residence
